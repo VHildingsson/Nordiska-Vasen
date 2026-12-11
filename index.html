@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nordiska väsen rollformulär</title>
+<meta name="claude:search" content="Ett digitalt rollformulär för rollspelet Nordiska väsen, upplagt som bokens pappersformulär och anpassat för dator och mobil. Varje ruta har en penna för att redigera och en knapp för att spara. Formuläret visar hur många tärningar varje färdighet ger, och bokens vapen, rustningar och utrustning går att söka och lägga till. Det sparas i webbläsaren och skickas till spelledaren som en kod.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+SC:wght@600;700&family=EB+Garamond:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--page:#efe7da;--paper:#fbf8f2;--band:#dccbbf;--band2:#eadfd6;--br:#5b2a1e;--ink:#2e1810;--mut:#7a5e52;--line:#c9b3a6;--acc:#8e1c22;--ok:#2f6b3f;--dice:#5b2a1e;--diceink:#fbf8f2;--wcol:#a3122f;--wbg:#f8e9ea;--acol:#2d5577;--abg:#e9f0f6;--icol:#7a5a12;--ibg:#f6eedb;--soft:#efe6dc;--card:#fbf8f2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:17px/1.45 "EB Garamond",Georgia,serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(12px,3vw)}
+.hint{font-size:15px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:14px 0 6px}
+.top .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.tabs{display:flex;gap:6px}
+.tabs button{background:transparent;border:1px solid var(--br);color:var(--br);border-radius:999px;padding:6px 14px;min-height:44px;font-family:"Source Sans 3",sans-serif;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--br);color:var(--paper)}
+#status{font-family:"Source Sans 3",sans-serif;font-size:14px;color:var(--mut)}
+</style>
+<header class="top"><div class="wrap"><div id="status">Sparas automatiskt på den här enheten</div><nav class="tabs"><button id="tabMine" aria-pressed="true">Mitt formulär</button><button id="tabAll" aria-pressed="false">Spelledarvy</button></nav></div></header>
+
+<style>
+.frame{background:var(--paper);border:3px double var(--br);border-radius:6px;padding:clamp(10px,2vw,22px);margin-bottom:20px}
+.mast{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);align-items:center;margin-bottom:14px}
+@media(min-width:1000px){.mast{grid-template-columns:1fr 1.25fr 1fr}}
+.title{text-align:center}
+.title h1{font-family:Cinzel,Georgia,serif;font-weight:700;color:var(--br);font-size:clamp(32px,5vw,50px);line-height:1;margin:0}
+.title div{font-family:"Cormorant SC",serif;letter-spacing:.35em;color:var(--br);font-size:15px;margin-top:6px}
+.sheetgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.col,.pair{display:contents}
+@media(min-width:1000px){.sheetgrid{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.col{display:flex;flex-direction:column;gap:14px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.core{display:flex!important;flex-direction:column;gap:0}}
+.core{display:contents}
+@media(min-width:1000px){.core{border:2px solid var(--br);border-radius:4px;padding:8px;background:var(--paper)}.core .sec{border:0;padding:6px 4px}}
+.sec{border:2px solid var(--br);border-radius:4px;background:var(--paper);padding:8px 10px 12px;display:flex;flex-direction:column;gap:8px}
+.band{display:flex;align-items:center;gap:8px;background:var(--band);border:1px solid var(--br);border-radius:3px;padding:4px 6px 4px 12px;min-height:44px;box-shadow:inset 0 -2px 0 rgba(91,42,30,.15)}
+.band h2{flex:1;margin:0;font-family:"Cormorant SC",serif;font-weight:700;letter-spacing:.12em;font-size:19px;color:var(--br);text-align:center;line-height:1.1}
+.band.small h2{font-size:16px;text-align:left}
+.pen{display:flex;gap:6px;flex:none}
+.pencil{width:40px;height:40px;border-radius:50%;border:1px solid var(--br);background:var(--paper);color:var(--br);font-size:19px;display:grid;place-items:center}
+.save{min-height:40px;border-radius:20px;border:0;background:var(--br);color:var(--paper);padding:0 14px;font-family:"Source Sans 3",sans-serif;font-weight:700;font-size:15px}
+.cancel{min-height:40px;border-radius:20px;border:1px solid var(--br);background:transparent;color:var(--br);padding:0 12px;font-family:"Source Sans 3",sans-serif;font-size:14px}
+.sec.editing{border-color:var(--acc);box-shadow:0 0 0 3px rgba(142,28,34,.18)}
+.sec.editing .band{background:#e9c9c4}
+.lab{font-family:"Source Sans 3",sans-serif;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--br);text-transform:uppercase}
+.vt{white-space:pre-line;margin:0;min-height:1.4em;border-bottom:1px solid var(--line);padding-bottom:4px}
+.vt.none{color:var(--mut);font-style:italic}
+.nm{font-family:Cinzel,Georgia,serif;font-size:clamp(26px,4vw,34px);color:var(--ink);line-height:1.1}
+.boxes{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.fld{border:1px solid var(--br);border-radius:3px;padding:4px 8px;background:#fff}
+label{display:block}
+input[type=text],input[type=search],select,textarea{width:100%;background:#fff;border:1px solid var(--br);border-radius:4px;padding:9px 10px;font-size:16px;min-height:44px;font-family:"EB Garamond",Georgia,serif}
+textarea{min-height:90px;resize:vertical}
+.ui{font-family:"Source Sans 3",sans-serif}
+</style>
+
+<style>
+.attrs{display:grid;gap:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:560px){.attrs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.av{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-right:1px solid var(--line)}
+.av:last-child{border-right:0}
+.av span{font-family:"Cormorant SC",serif;font-weight:700;font-size:20px;display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.vbox{min-width:52px;height:44px;border:1.5px solid var(--br);border-radius:6px;display:grid;place-items:center;font-family:Cinzel,serif;font-size:22px;background:#fff;box-shadow:inset 0 -2px 0 rgba(91,42,30,.12)}
+.best .vbox{border-color:var(--acc);border-width:2.5px}
+.besttag{font-family:"Source Sans 3",sans-serif;font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:0 7px;margin-left:4px;vertical-align:2px}
+.conds2{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.conds2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ring{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;padding:6px 8px 6px 2px;min-height:44px;font-size:17px}
+.ring i{width:22px;height:22px;border-radius:50%;border:2px solid var(--br);display:inline-block;flex:none;background:#fff}
+.ring[aria-pressed=true] i{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px #fff}
+.ring[aria-pressed=true]{color:var(--acc);font-weight:600}
+.fear{font-family:"Source Sans 3",sans-serif;font-size:15px;color:var(--mut)}
+.skills{display:grid;gap:0 18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:560px){.skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.sgrp h3{margin:8px 0 2px;font-family:"Cormorant SC",serif;font-size:16px;color:var(--mut);letter-spacing:.08em}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.srow:nth-child(odd){background:linear-gradient(90deg,var(--band2),transparent)}
+.srow>span{font-weight:600;font-size:17px}
+.srow .vbox{min-width:44px;height:40px;font-size:19px}
+.dn{display:inline-grid;justify-items:center;background:var(--dice);color:var(--diceink);border-radius:8px;min-width:54px;padding:2px 6px;line-height:1}
+.dn b{font-family:Cinzel,serif;font-size:20px}
+.dn small{font-family:"Source Sans 3",sans-serif;font-size:12px;font-weight:600}
+.dn.zero{background:var(--acc)}
+.snote{grid-column:1/-1;font-family:"Source Sans 3",sans-serif;font-size:13px;display:flex;flex-wrap:wrap;gap:4px}
+.snote:empty{display:none}
+.nt{border-radius:5px;padding:1px 6px}
+.nt.plus{background:var(--ibg);color:var(--icol);font-weight:600}
+.nt.wplus{background:var(--wbg);color:var(--wcol);font-weight:600}
+.nt.minus{background:var(--soft);color:var(--mut)}
+.dicekey{font-family:"Source Sans 3",sans-serif;font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+</style>
+
+<style>
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:42px;height:42px;border-radius:8px;border:1px solid var(--br);background:#fff;font-size:20px;color:var(--br)}
+.step output{font-family:Cinzel,serif;font-size:24px;min-width:1.6em;text-align:center}
+.erow{display:grid;gap:4px 18px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.er{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
+.er>span{font-weight:600}
+.er small{font-weight:400}
+@media(max-width:999px){.sec{order:var(--o)}}
+.pts{font-family:"Source Sans 3",sans-serif;font-size:15px;background:var(--soft);border-radius:6px;padding:8px 10px;margin:0}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--acc);font-weight:700}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-family:"Source Sans 3",sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--br);text-align:left;border-bottom:1px solid var(--br);padding:2px 4px}
+.tbl th.n,.tbl td.n{text-align:center;width:1%;white-space:nowrap}
+.tbl td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+.tbl td b{font-weight:600}
+.tbl td small{display:block;font-family:"Source Sans 3",sans-serif;font-size:13px;color:var(--mut)}
+.tbl .bon{font-weight:700;color:var(--ok)}
+.empty{font-style:italic;color:var(--mut);margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--br);background:#fff;border-radius:999px;padding:6px 12px;min-height:40px;font-family:"Source Sans 3",sans-serif;font-size:15px}
+.chip[aria-pressed=true]{background:var(--br);color:var(--paper)}
+.cat{display:grid;gap:8px;border:1px dashed var(--br);border-radius:6px;padding:10px;background:var(--soft)}
+.res{display:grid;gap:8px;max-height:440px;overflow:auto}
+.it{border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:start;background:#fff;border:1px solid var(--line)}
+.it.w{background:var(--wbg);border-color:transparent}.it.a{background:var(--abg);border-color:transparent}.it.i{background:var(--ibg);border-color:transparent}
+.it .kind{font-family:"Source Sans 3",sans-serif;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;color:#fff;display:inline-block;margin-bottom:2px}
+.it.w .kind{background:var(--wcol)}.it.a .kind{background:var(--acol)}.it.i .kind{background:var(--icol)}
+.it h4{margin:0;font-size:19px;font-weight:600}
+.it .big{font-family:"Source Sans 3",sans-serif;font-size:15px;margin:2px 0;font-weight:700}
+.it.w .big{color:var(--wcol)}.it.a .big{color:var(--acol)}.it.i .big{color:var(--icol)}
+.it ul{margin:2px 0 0;padding-left:18px;font-size:15px}
+.it p{margin:2px 0 0;font-size:15px;color:var(--mut)}
+.it .cost{font-family:"Source Sans 3",sans-serif;font-size:13px;color:var(--mut)}
+.adds{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+.btn{background:var(--br);color:var(--paper);border:0;border-radius:6px;min-height:42px;padding:0 14px;font-family:"Source Sans 3",sans-serif;font-weight:700;font-size:15px}
+.btn2{background:#fff;border:1px solid var(--br);color:var(--br);border-radius:6px;min-height:42px;padding:0 12px;font-family:"Source Sans 3",sans-serif;font-size:15px}
+.del{border:1px solid var(--line);background:#fff;border-radius:6px;min-height:38px;padding:0 10px;color:var(--acc);font-family:"Source Sans 3",sans-serif;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.erfc{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.erfc button{width:30px;height:30px;border-radius:50%;border:2px solid var(--br);background:#fff;padding:0}
+.erfc button[aria-pressed=true]{background:var(--br);box-shadow:inset 0 0 0 3px #fff}
+.erfc .gap{width:8px}
+.erfbox{border:2px solid var(--br);border-radius:4px;padding:6px 8px 10px;background:var(--paper);display:grid;gap:4px}
+.erfbox h2{margin:0;text-align:center;font-family:"Cormorant SC",serif;letter-spacing:.14em;color:var(--br);font-size:19px}
+.erfbox .hint{text-align:center;font-family:"Source Sans 3",sans-serif;font-size:13px}
+.rl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;align-items:baseline}
+.rl .lab{white-space:nowrap}
+.extra{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.extra{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<style>
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{background:var(--paper);border:2px solid var(--br);border-radius:4px;padding:12px;display:grid;gap:8px}
+.card h2{font-family:Cinzel,serif;font-size:24px;margin:0}
+.who{font-family:"Source Sans 3",sans-serif;font-size:14px;color:var(--mut)}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
+.mini div{border:1px solid var(--line);border-radius:4px;padding:4px;background:#fff}
+.mini small{display:block;font-family:"Source Sans 3",sans-serif;font-size:12px;color:var(--mut)}
+.mini b{font-family:Cinzel,serif;font-size:22px;font-weight:400}
+.gmhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin:6px 0 14px;align-items:end}
+.gmhead h2{font-family:Cinzel,serif;font-size:30px;margin:0;color:var(--br)}
+.paste{display:grid;gap:8px;margin-bottom:16px}
+.paste textarea{min-height:90px;font-size:14px}
+.msg{background:var(--paper);border:2px solid var(--br);border-radius:4px;padding:16px}
+.msg h2{font-family:Cinzel,serif;font-size:24px;margin:0 0 6px}
+</style>
+
+<main class="wrap">
+  <div id="gm" hidden></div>
+  <div id="mine"></div>
+</main>
+<script>
+{
+const ATTR=[["fys","Fysik","styrka och uthållighet"],["pre","Precision","smidighet och fingerfärdighet"],["log","Logik","intellekt och kunskap"],["emp","Empati","att förstå och påverka andra"]];
+const SK=[["kraftprov","Kraftprov","fys","lyfta, slåss obeväpnad, uthärda"],["narkamp","Närkamp","fys","slåss med vapen på nära håll"],["rorlighet","Rörlighet","fys","springa, klättra, ducka, fly"],["lakekonst","Läkekonst","pre","vårda skadade"],["lonndom","Lönndom","pre","smyga, gömma sig, dyrka lås"],["skytte","Skytte","pre","skjuta och kasta"],["bildning","Bildning","log","kunskap om väsen, historia, språk"],["undersokning","Undersökning","log","leta ledtrådar, undersöka lik"],["vaksamhet","Vaksamhet","log","upptäcka faror, följa spår"],["genomskada","Genomskåda","emp","se om någon ljuger, stå emot trolldom"],["inspirera","Inspirera","emp","peppa, tala till grupper"],["manipulera","Manipulera","emp","övertala, ljuga, hota, muta"]];
+const SKN={KRAFTPROV:"kraftprov",NÄRKAMP:"narkamp",RÖRLIGHET:"rorlighet",LÄKEKONST:"lakekonst",LÖNNDOM:"lonndom",SKYTTE:"skytte",BILDNING:"bildning",UNDERSÖKNING:"undersokning",VAKSAMHET:"vaksamhet",GENOMSKÅDA:"genomskada",INSPIRERA:"inspirera",MANIPULERA:"manipulera"};
+const ARCH={
+"Akademiker":["log","bildning",["Bokslukare","Beläst","Kunskap är betryggande"],[4,6]],
+"Betjänt":["fys","kraftprov",["Lojal","Stenhård","Stryktålig"],[2,4]],
+"Författare":["emp","inspirera",["Automatisk skrift","Journalist","Ordkonstnär"],[2,5]],
+"Jägare":["pre","skytte",["Prickskytt","Spårhund","Örtkännare"],[2,4]],
+"Läkare":["log","lakekonst",["Akutmedicin","Fältläkare","Överläkare"],[4,6]],
+"Officer":["pre","skytte",["Gentleman","Taktiker","Stridsvana"],[3,7]],
+"Privatdetektiv":["log","undersokning",["Elementärt","Falköga","Fokuserad"],[2,5]],
+"Präst":["emp","genomskada",["Biktfader","Syndernas förlåtelse","Välsigna"],[4,6]],
+"Vagabond":["fys","manipulera",["Berest","Luffarknep","Misstänksam"],[1,3]],
+"Trollkunnig":["pre","lonndom",["Illusionism","Medium","Sätta skräck"],[1,4]]};
+const AGE={ung:["Ung (17–25)",15,10],medel:["Medelålders (26–50)",14,12],gammal:["Gammal (50+)",13,14]};
+const LIV=[null,["Utblottad",-1,0],["Fattig",0,0],["Knapert",0,1],["Stabil ekonomi",1,2],["Borgare",1,3],["Välbeställd",2,5],["Förmögen",3,8],["Stormrik",5,12]];
+const CF=[["c_utm","Utmattad"],["c_mor","Mörbultad"],["c_ska","Skadad"],["c_brf","Bruten"]];
+const CM=[["c_arg","Arg"],["c_rad","Rädd"],["c_upp","Uppgiven"],["c_brm","Bruten"]];
+
+/* Bokens tabeller, s. 76–77 */
+const ITEMS=[["Kofot",1,2,"Bryt upp lås med KRAFTPROV"],["Låsdyrkar",1,2,"Dyrka upp lås med LÖNNDOM"],["Teaterkikare",1,1,"Använd VAKSAMHET på avstånd"],["Fältkikare",2,2,"Använd VAKSAMHET på avstånd"],["Jaktfälla",1,1,"Upptäck någon som smyger med VAKSAMHET"],["Jaktutrustning",2,2,"Använd UNDERSÖKNING i vildmark"],["Elddon",1,1,"Använd UNDERSÖKNING på dunkla platser"],["Stormlykta",2,1,"Använd UNDERSÖKNING i mörker och upptäck någon som smyger med VAKSAMHET"],["Kompass",1,2,"Använd för att hitta vägen med BILDNING"],["Förstoringsglas",1,2,"Använd för att hitta ledtrådar vid UNDERSÖKNING"],["Kamera",2,3,"Använd för att lära dig om en plats med BILDNING eller UNDERSÖKNING"],["Skrivdon och papper",1,1,"Använd för att anteckna vid UNDERSÖKNING"],["Räknesticka",1,2,"Använd för att räkna ut saker med BILDNING"],["Enkla bandage",1,1,"Krävs för LÄKEKONST"],["Medicinsk utrustning",2,2,"Krävs för LÄKEKONST"],["Musikinstrument",1,2,"INSPIRERA när du spelar för andra"],["Mästerligt musikinstrument",2,3,"INSPIRERA när du spelar för andra"],["Kokkärl",1,1,"INSPIRERA då du lagar mat"],["Fältkök",2,2,"INSPIRERA då du lagar mat"],["Enklare proviant",1,1,"Klarar sig flera dagar utan slag för KRAFTPROV"],["Näringsrik proviant",1,2,"Klarar sig många dagar utan slag för KRAFTPROV"],["Brännvin",1,1,"INSPIRERA med alkohol"],["Fina viner",1,2,"INSPIRERA och MANIPULERA med alkohol"],["Kemisk utrustning",1,2,"Fastställ dödsorsak med UNDERSÖKNING"],["Portabelt laboratorium",1,3,"Framställ gift med BILDNING"],["Boksamling",1,2,"Använd för att hitta information för BILDNING"],["Gamla skrifter",2,3,"Använd för att hitta information för BILDNING"],["Spåkula",1,3,"Använd GENOMSKÅDA för att söka efter ledtrådar"],["Kartbok",1,2,"Använd för UNDERSÖKNING och BILDNING vid navigation"],["Sliten häst",1,2,"Använd för KRAFTPROV"],["Stark häst",2,3,"Använd i NÄRKAMP och för KRAFTPROV"],["Sällskapshund",1,1,"Använd för NÄRKAMP"],["Vakthund",2,2,"Använd för VAKSAMHET och NÄRKAMP"],["Jakthund",3,3,"Använd för VAKSAMHET, NÄRKAMP och UNDERSÖKNING"],["Smink",1,1,"Krävs i vissa fall för att kunna MANIPULERA"],["Förklädnad",2,2,"Krävs i vissa fall för att kunna MANIPULERA"],["Fin förklädnad",2,3,"Krävs i vissa fall för att kunna MANIPULERA och kan användas för att smyga med MANIPULERA"],["Rep",1,1,"Använd KRAFTPROV för att klättra"],["Repstege",3,2,"Använd KRAFTPROV eller RÖRLIGHET för att klättra"],["Svagt gift (3 doser)",0,1,"Krävs för att förgifta någon (giftstyrka 3)"],["Starkt gift (2 doser)",0,2,"Krävs för att förgifta någon (giftstyrka 6)"],["Extremt starkt gift (1 dos)",0,3,"Krävs för att förgifta någon (giftstyrka 9)"]];
+const WEAP=[["Spark eller slag",1,"0",0,"–","KRAFTPROV"],["Knogjärn",1,"0",2,2,"NÄRKAMP"],["Stol",1,"0",1,1,"NÄRKAMP"],["Slägga",2,"0",-1,2,"NÄRKAMP"],["Stridsgissel",2,"0",2,4,"NÄRKAMP"],["Gevärskolv",1,"0",1,"–","NÄRKAMP"],["Kniv eller dolk",2,"0",0,2,"NÄRKAMP"],["Värja",2,"0",1,3,"NÄRKAMP"],["Svärd eller sabel",2,"0",2,4,"NÄRKAMP"],["Kofot (vapen)",1,"0",2,2,"NÄRKAMP"],["Yxa",2,"0",1,2,"NÄRKAMP"],["Vandringsstav",1,"0",1,1,"NÄRKAMP"],["Hillebard",3,"0",0,4,"NÄRKAMP"],["Bajonett",2,"0",2,3,"NÄRKAMP"],["Piska",1,"0",1,1,"NÄRKAMP"],["Spjut",2,"0–1",1,3,"NÄRKAMP eller SKYTTE"],["Pilbåge",1,"0–2",1,1,"SKYTTE"],["Långbåge",2,"1–3",1,2,"SKYTTE"],["Armborst",2,"0–2",1,3,"SKYTTE"],["Pistol eller revolver",2,"0–1",2,4,"SKYTTE"],["Musköt",2,"1–3",1,3,"SKYTTE"],["Gevär",2,"1–3",2,4,"SKYTTE"],["Kanon",5,"2–5",1,5,"SKYTTE"]];
+const ARMOR=[["Lätt rustning",2,-1,2,"t.ex. ett läderharnesk"],["Mellantung rustning",4,-2,3,"t.ex. hjälm och metallskydd"],["Tung rustning",6,-3,4,"t.ex. en gammal riddarrustning"]];
+const skOf=t=>Object.keys(SKN).filter(w=>String(t).includes(w)).map(w=>SKN[w]);
+const CAT=[...WEAP.map(w=>({type:"w",n:w[0],d:w[1],r:w[2],b:w[3],c:w[4],s:w[5],sk:skOf(w[5])})),...ARMOR.map(a=>({type:"a",n:a[0],v:a[1],m:a[2],c:a[3],e:a[4]})),...ITEMS.map(i=>({type:"i",n:i[0],b:i[1],c:i[2],e:i[3],sk:skOf(i[3])}))];
+const findCat=(type,n)=>CAT.find(x=>x.type==type&&x.n==n);
+const sgn=n=>n>0?"+"+n:n<0?"−"+(-n):"±0";
+const rangeTxt=r=>{r=String(r);if(r=="0")return "bara mot fiender i din egen zon";const m=r.split("–");if(m.length==2){if(m[0]=="0")return `i din zon och upp till ${m[1]} ${m[1]=="1"?"zon":"zoner"} bort`;return `${m[0]}–${m[1]} zoner bort, inte i din egen zon`}return "räckvidd "+r};
+const skPretty=t=>esc(t).replace(/[A-ZÅÄÖ]{4,}/g,w=>"<b>"+w.charAt(0)+w.slice(1).toLowerCase()+"</b>");
+const wHTML=(x,btns)=>`<div class="it w"><div><span class="kind">Vapen</span><h4>${esc(x.n)}</h4><div class="big">${typeof x.b=="number"||/^[-+]?\d+$/.test(x.b)?(+x.b?sgn(+x.b)+" tärningar när du anfaller":"Ingen extra tärning"):"Bonus "+esc(x.b)}${x.s?" med "+skPretty(x.s):""}</div><ul><li>Gör <b>${esc(x.d)}</b> i skada, alltså ${esc(x.d)} ${x.d==1?"tillstånd":"tillstånd"} på fienden</li><li>Når ${esc(rangeTxt(x.r))}</li></ul>${x.c!==undefined?`<div class="cost">Kostnad ${esc(x.c)}</div>`:""}</div>${btns}</div>`;
+const aHTML=(x,btns)=>`<div class="it a"><div><span class="kind">Rustning</span><h4>${esc(x.n)}</h4><div class="big">Skydd ${x.v}: slå ${x.v} tärningar när du träffas</div><ul><li>Varje sexa tar bort 1 skada</li><li><b>${sgn(x.m)}</b> tärning${x.m==-1?"":"ar"} på Rörlighet</li></ul>${x.e?`<p>${esc(x.e)}</p>`:""}<div class="cost">Kostnad ${x.c}</div></div>${btns}</div>`;
+const iHTML=(n,c,btns,kind)=>`<div class="it i"><div><span class="kind">${kind||"Utrustning"}</span><h4>${esc(n)}</h4>${c?`<div class="big">${c.b?sgn(c.b)+" tärning"+(c.b==1?"":"ar"):"Ingen bonus"}</div><p>${skPretty(c.e)}</p><div class="cost">Kostnad ${c.c}</div>`:'<p>Egen sak som inte finns i boken</p>'}</div>${btns}</div>`;
+
+const DEF={name:"",player:"",archetype:"",agelevel:"ung",age:"",erf:0,attr_fys:2,attr_pre:2,attr_log:2,attr_emp:2,assets:2,kapital:0,talents:"",insights:"",fordel:"",fordel_used:false,drive:"",trauma:"",secret:"",rel:"",rel1:"",rel2:"",rel3:"",rel4:"",memento:"",gear_p:"",gear_t:"",notes:"",items:[],weapons:[],armor:""};
+SK.forEach(s=>DEF["sk_"+s[0]]=0);[...CF,...CM].forEach(c=>DEF[c[0]]=false);
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const setStatus=t=>{$("#status").textContent=t};
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const KEY="nv-sheet-v1",GMKEY="nv-gm-v1";
+const enc=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let t="";b.forEach(x=>t+=String.fromCharCode(x));return "NV1:"+btoa(t)};
+const dec=c=>{c=String(c||"").trim().replace(/\s+/g,"");if(!c.startsWith("NV1:"))throw new Error("kod");const t=atob(c.slice(4));const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(t,ch=>ch.charCodeAt(0))));if(!o||typeof o!=="object"||!o.id)throw new Error("kod");return o};
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+function migrate(d){
+  if(!Array.isArray(d.weapons)){d.weapons=[];[1,2,3].forEach(i=>{if(d["w"+i+"n"])d.weapons.push({n:d["w"+i+"n"],d:d["w"+i+"d"],r:d["w"+i+"r"],b:d["w"+i+"b"],s:""})})}
+  if(!Array.isArray(d.items))d.items=[];
+  if(typeof d.armor!=="string")d.armor="";
+  if(d.rel&&!d.rel1&&!d.rel2){const L=String(d.rel).split("\n").filter(x=>x.trim());[1,2,3,4].forEach(i=>d["rel"+i]=L[i-1]||"");if(L.length>4)d.rel4=L.slice(3).join(", ");d.rel=""}
+  return d;
+}
+
+function stepper(k,min,max,lab){return `<div class="step"><button type="button" data-dec="${k}" data-min="${min}" aria-label="Minska ${lab}">−</button><output data-o="${k}">0</output><button type="button" data-inc="${k}" data-max="${max}" aria-label="Öka ${lab}">+</button></div>`}
+function txt(k,l,area,ph){return `<div><label for="f_${k}">${l}</label>${area?`<textarea id="f_${k}" data-k="${k}" placeholder="${ph||""}"></textarea>`:`<input type="text" id="f_${k}" data-k="${k}" placeholder="${ph||""}">`}</div>`}
+
+
+/* ---------- section helpers ---------- */
+const NONE='<p class="vt none">Tryck på pennan för att fylla i</p>';
+const vtext=v=>{v=String(v??"").trim();return v?`<p class="vt">${esc(v)}</p>`:NONE};
+const ownRow=(cells,rm)=>`<tr>${cells}${rm?`<td class="n"><button type="button" class="del" data-rm="${rm}">Ta bort</button></td>`:""}</tr>`;
+function itemsTable(S,kind,edit){
+  const I=S.val("items").map((x,i)=>({...x,i})).filter(x=>kind=="t"?x.k=="t":x.k!="t");
+  if(!I.length)return edit?'<p class="empty">Inget än. Sök ovan eller lägg till en egen sak.</p>':'';
+  return `<table class="tbl"><thead><tr><th>Föremål</th><th class="n">Bonus</th>${edit?"<th></th>":""}</tr></thead><tbody>${I.map(x=>{const c=x.cat?findCat("i",x.cat):null;
+    return ownRow(`<td><b>${esc(x.n)}</b>${c?`<small>${skPretty(c.e)}</small>`:'<small>Egen sak</small>'}</td><td class="n bon">${c&&c.b?sgn(c.b):"–"}</td>`,edit?"items:"+x.i:"")}).join("")}</tbody></table>`;
+}
+function weapTable(S,edit){
+  const W=S.val("weapons");
+  if(!W.length)return edit?'<p class="empty">Inga vapen än. Sök ovan.</p>':'';
+  return `<table class="tbl"><thead><tr><th>Vapen</th><th class="n">Skada</th><th class="n">Räckvidd</th><th class="n">Bonus</th>${edit?"<th></th>":""}</tr></thead><tbody>${W.map((w,i)=>ownRow(`<td><b>${esc(w.n)}</b><small>${w.s?"Slås med "+skPretty(w.s)+". ":""}Når ${esc(rangeTxt(w.r))}.</small></td><td class="n">${esc(w.d)}</td><td class="n">${esc(w.r)}</td><td class="n bon">${w.b===""||w.b==null?"–":sgn(+w.b)}</td>`,edit?"weapons:"+i:"")).join("")}</tbody></table>`;
+}
+function catBox(type){
+  return `<div class="cat"><div class="lab">Sök i bokens ${type=="w"?"vapen":type=="a"?"rustningar":"utrustning"} (s. 76–77)</div><input type="search" data-q="${type}" placeholder="${type=="w"?"Till exempel revolver eller kniv":type=="i"?"Till exempel lykta, bildning eller hund":"Sök"}" aria-label="Sök"><div class="res" data-res="${type}"></div></div>`;
+}
+function catResults(el,type,kind){
+  const inp=el.querySelector(`[data-q="${type}"]`),box=el.querySelector(`[data-res="${type}"]`);if(!box)return;
+  const q=(inp&&inp.value||"").toLowerCase().trim();
+  const list=CAT.filter(x=>x.type==type&&(!q||[x.n,x.e,x.s].join(" ").toLowerCase().includes(q)));
+  box.innerHTML=list.length?list.map(x=>{const id=esc(x.type+"|"+x.n);
+    if(type=="w")return wHTML(x,`<div class="adds"><button type="button" class="btn" data-add="${id}">Lägg till</button></div>`);
+    if(type=="a")return aHTML(x,`<div class="adds"><button type="button" class="btn" data-add="${id}">Ta på</button></div>`);
+    return iHTML(x.n,x,`<div class="adds"><button type="button" class="btn" data-add="${id}" data-kind="${kind}">Lägg till</button></div>`);
+  }).join(""):'<p class="empty">Inget hittades.</p>';
+}
+function pointsHTML(S){
+  const val=S.val,g=AGE[val("agelevel")]||AGE.ung,ar=ARCH[val("archetype")];
+  let as=0,ss=0,warn=[];
+  ATTR.forEach(([k,l])=>{const v=+val("attr_"+k);as+=v;const mx=ar&&ar[0]==k?5:4;if(v<2)warn.push(`${l} under 2`);if(v>mx)warn.push(`${l} över ${mx}`)});
+  SK.forEach(([k,l])=>{const v=+val("sk_"+k);ss+=v;const mx=ar&&ar[1]==k?3:2;if(v>mx)warn.push(`${l} över ${mx}`)});
+  let ac=0;if(ar){const a=+val("assets");ac=Math.max(0,a-ar[3][0]);if(a<ar[3][0]||a>ar[3][1])warn.push(`Tillgångar utanför ${ar[3][0]}–${ar[3][1]}`)}
+  const part=(n,m,t)=>`<span class="${n==m?"good":"bad"}">${t}: ${n} av ${m}</span>`;
+  return `${ar?"":"Välj arketyp först. "}${part(as,g[1],"Grundegenskaper")} · ${part(ss+ac,g[2],"Färdighetspoäng")}${ac?` (varav ${ac} på Tillgångar)`:""}${warn.length?`<br><span class="bad">${esc(warn.join(", "))}</span>`:""}<br><span class="hint">Gäller när rollpersonen skapas. Senare höjer man med erfarenhet.</span>`;
+}
+const textSec=(k,title,ph)=>({title,keys:[k],view:S=>vtext(S.val(k)),edit:S=>`<textarea data-k="${k}" aria-label="${title}" placeholder="${ph||""}"></textarea>`});
+
+const SECS={
+name:{title:"Namn",keys:["name","player"],
+  view:S=>`<div class="nm">${esc(S.val("name")||"Namnlös rollperson")}</div>${S.val("player")?`<div class="hint">Spelas av ${esc(S.val("player"))}</div>`:""}`,
+  edit:S=>`<label><span class="lab">Rollpersonens namn</span><input type="text" data-k="name"></label><label><span class="lab">Spelarens namn</span><input type="text" data-k="player"></label>`},
+meta:{title:"Ålder och arketyp",keys:["agelevel","age","archetype"],
+  view:S=>{const ar=ARCH[S.val("archetype")];return `<div class="boxes"><div class="fld"><div class="lab">Ålder/åldersnivå</div>${esc((AGE[S.val("agelevel")]||AGE.ung)[0].split(" (")[0])}${S.val("age")?", "+esc(S.val("age"))+" år":""}</div><div class="fld"><div class="lab">Arketyp</div>${esc(S.val("archetype")||"Inte vald")}</div></div>${ar?`<div class="hint ui">Bäst på ${ATTR.find(a=>a[0]==ar[0])[1]} och ${SK.find(s=>s[0]==ar[1])[1]}. Tillgångar ${ar[3][0]}–${ar[3][1]}.</div>`:""}`},
+  edit:S=>`<label><span class="lab">Arketyp</span><select data-k="archetype"><option value="">Välj arketyp</option>${Object.keys(ARCH).map(a=>`<option>${a}</option>`).join("")}</select></label><label><span class="lab">Åldersnivå</span><select data-k="agelevel">${Object.entries(AGE).map(([k,v])=>`<option value="${k}">${v[0]}: ${v[1]} + ${v[2]} poäng</option>`).join("")}</select></label><label><span class="lab">Ålder i år</span><input type="text" data-k="age" inputmode="numeric"></label><p class="hint ui">Arketypen bestämmer vilken grundegenskap som får vara 5 och vilken färdighet som får vara 3. Två spelare kan inte ha samma arketyp.</p>`},
+drive:textSec("drive","Drivkraft","Varför riskerar du livet för att jaga väsen?"),
+trauma:textSec("trauma","Trauma","Vad hände som gav dig Synen?"),
+secret:textSec("secret","Mörk hemlighet","Vad skäms du för och döljer?"),
+rel:{title:"Relationer",keys:["rel1","rel2","rel3","rel4"],
+  view:S=>{const L=[1,2,3,4].filter(i=>String(S.val("rel"+i)||"").trim());return L.length?`<div class="rl">${L.map(i=>`<span class="lab">RP ${i}:</span><p class="vt">${esc(S.val("rel"+i))}</p>`).join("")}</div>`:NONE},
+  edit:S=>[1,2,3,4].map(i=>`<label><span class="lab">RP ${i}</span><input type="text" data-k="rel${i}" placeholder="${i==1?"Till exempel: Astrid – hemligt förälskad i dig":""}"></label>`).join("")},
+assets:{title:"Tillgångar",keys:["assets","kapital"],
+  view:S=>{const a=+S.val("assets"),L=LIV[a]||LIV[2];return `<table class="tbl"><thead><tr><th class="n">Värde</th><th>Levnadsstandard</th><th class="n">Bonus</th><th class="n">Kapital</th></tr></thead><tbody><tr><td class="n"><b>${a}</b></td><td>${esc(L[0])}</td><td class="n">${sgn(L[1])}</td><td class="n"><b>${esc(S.val("kapital"))}</b> av ${L[2]}</td></tr></tbody></table><p class="hint ui">Bonus är extra tärningar när du köper något. Kapital är säkra framgångar du kan betala med under ett mysterium.</p>`},
+  edit:S=>{const ar=ARCH[S.val("archetype")];return `<div class="er"><span>Tillgångar</span>${stepper("assets",1,8,"tillgångar")}</div><p class="hint ui">${ar?`Som ${esc(S.val("archetype"))} börjar du på ${ar[3][0]} och kan gå upp till ${ar[3][1]}. Varje steg uppåt kostar en färdighetspoäng.`:"Välj arketyp för att se vilka värden du kan ha."}</p><div class="er"><span>Kapital kvar</span>${stepper("kapital",0,12,"kapital")}</div><p class="pts" data-pts></p>`},
+  live:(S,el)=>{const p=el.querySelector("[data-pts]");if(p)p.innerHTML=pointsHTML(S)}},
+gearp:{title:"Personlig utrustning",keys:["items","gear_p"],
+  view:S=>itemsTable(S,"p",false)+(String(S.val("gear_p")||"").trim()?`<div class="lab">Övrigt</div>${vtext(S.val("gear_p"))}`:"")||NONE,
+  edit:S=>`<p class="hint ui">Saker du behåller mellan mysterier, till exempel arketypens startutrustning.</p>${catBox("i")}<div data-own>${itemsTable(S,"p",true)}</div><div class="row"><input type="text" data-custom placeholder="Egen sak, till exempel ett testamente" aria-label="Egen sak" style="flex:1 1 180px"><button type="button" class="btn2" data-addc="p">Lägg till egen</button></div><label><span class="lab">Övrigt</span><textarea data-k="gear_p"></textarea></label>`,
+  live:(S,el)=>{el.querySelector("[data-own]").innerHTML=itemsTable(S,"p",true)},kind:"p"},
+geart:{title:"Tillfällig utrustning",keys:["items"],
+  view:S=>itemsTable(S,"t",false)||'<p class="vt none">Inget just nu. Tillfällig utrustning försvinner när mysteriet är slut.</p>',
+  edit:S=>`<p class="hint ui">Saker ni skaffar inför eller under ett mysterium. De försvinner när mysteriet är slut.</p>${catBox("i")}<div data-own>${itemsTable(S,"t",true)}</div><div class="row"><input type="text" data-custom placeholder="Egen sak" aria-label="Egen sak" style="flex:1 1 180px"><button type="button" class="btn2" data-addc="t">Lägg till egen</button></div>`,
+  live:(S,el)=>{el.querySelector("[data-own]").innerHTML=itemsTable(S,"t",true)},kind:"t"},
+attrs:{title:"Grundegenskaper",keys:["attr_fys","attr_pre","attr_log","attr_emp"],
+  view:S=>{const ar=ARCH[S.val("archetype")];return `<div class="attrs">${ATTR.map(([k,l])=>`<div class="av ${ar&&ar[0]==k?"best":""}"><span>${l}${ar&&ar[0]==k?'<i class="besttag">bästa</i>':""}</span><div class="vbox">${esc(S.val("attr_"+k))}</div></div>`).join("")}</div>`},
+  edit:S=>{const ar=ARCH[S.val("archetype")];return `<p class="pts" data-pts></p><div class="erow">${ATTR.map(([k,l,d])=>`<div class="er"><span>${l}${ar&&ar[0]==k?'<i class="besttag">bästa</i>':""}<br><small class="hint ui">${d}</small></span>${stepper("attr_"+k,1,6,l)}</div>`).join("")}</div><p class="hint ui">Varje grundegenskap har minst 2 och högst 4. Arketypens bästa får vara 5.</p>`},
+  live:(S,el)=>{el.querySelector("[data-pts]").innerHTML=pointsHTML(S)}},
+conds:{title:"Tillstånd",keys:[],nopen:true,
+  view:S=>`<div class="conds2"><div><div class="lab">Fysiska tillstånd</div><div class="chips" style="gap:0 4px">${CF.map(c=>`<button type="button" class="ring" data-t="${c[0]}" aria-pressed="${!!S.val(c[0])}"><i></i>${c[1]}</button>`).join("")}</div></div><div><div class="lab">Mentala tillstånd</div><div class="chips" style="gap:0 4px">${CM.map(c=>`<button type="button" class="ring" data-t="${c[0]}" aria-pressed="${!!S.val(c[0])}"><i></i>${c[1]}</button>`).join("")}</div></div></div><p class="fear">Tryck på en ring för att kryssa. Varje tillstånd ger en tärning mindre på slag av samma sort. Skräckslag: Logik <b>${S.dice("attr","log")}</b> eller Empati <b>${S.dice("attr","emp")}</b> tärningar, plus 1 per vän i scenen (högst 3).</p>`},
+skills:{title:"Färdigheter",keys:SK.map(s=>"sk_"+s[0]),
+  view:S=>{const ar=ARCH[S.val("archetype")];return `<div class="dicekey">Rutan visar färdighetens värde. <span class="dn"><b>5</b><small>T6</small></span> är hur många tärningar du slår, med tillstånd och rustning avdragna.</div><div class="skills">${ATTR.map(([a,al])=>`<div class="sgrp"><h3>${al} ${esc(S.val("attr_"+a))}</h3>${SK.filter(s=>s[2]==a).map(([k,l])=>{const n=S.dice("sk",k),nt=S.notes(k);return `<div class="srow ${ar&&ar[1]==k?"best":""}"><span>${l}${ar&&ar[1]==k?'<i class="besttag">bästa</i>':""}</span><div class="vbox">${esc(S.val("sk_"+k))}</div><span class="dn ${n?"":"zero"}"><b>${n}</b><small>T6</small></span><div class="snote">${nt}</div></div>`}).join("")}</div>`).join("")}</div>`},
+  edit:S=>{const ar=ARCH[S.val("archetype")];return `<p class="pts" data-pts></p><div class="erow">${SK.map(([k,l,a,d])=>`<div class="er"><span>${l}${ar&&ar[1]==k?'<i class="besttag">bästa</i>':""}<br><small class="hint ui">${d}</small></span>${stepper("sk_"+k,0,5,l)}</div>`).join("")}</div><p class="hint ui">Alla färdigheter börjar på 0. Högst 2 när rollpersonen skapas, arketypens bästa får vara 3.</p>`},
+  live:(S,el)=>{el.querySelector("[data-pts]").innerHTML=pointsHTML(S)}},
+talents:{title:"Talanger",keys:["talents"],
+  view:S=>vtext(S.val("talents")),
+  edit:S=>{const ar=ARCH[S.val("archetype")];return `${ar?`<div class="lab">Välj en från din arketyp</div><div class="chips">${ar[2].map(t=>`<button type="button" class="chip" data-tal="${esc(t)}">${esc(t)}</button>`).join("")}</div><p class="hint ui">Beskrivningarna finns i bokens kapitel 4.</p>`:'<p class="hint ui">Välj arketyp först, så visas dina talanger här.</p>'}<textarea data-k="talents" aria-label="Talanger"></textarea>`}},
+insights:textSec("insights","Insikter och defekter","Får du senare under kampanjen"),
+memento:{title:"Minnesföremål",keys:["memento"],view:S=>vtext(S.val("memento"))+'<p class="hint ui">Läker två tillstånd en gång per spelkväll när du vilar.</p>',edit:S=>`<textarea data-k="memento" aria-label="Minnesföremål" placeholder="Något som betyder mycket för din rollperson"></textarea>`},
+fordel:{title:"Fördelar",keys:["fordel"],
+  view:S=>vtext(S.val("fordel"))+(String(S.val("fordel")||"").trim()?`<button type="button" class="ring" data-t="fordel_used" aria-pressed="${!!S.val("fordel_used")}"><i></i>Använd (+2 tärningar en gång)</button>`:""),
+  edit:S=>`<textarea data-k="fordel" aria-label="Fördel" placeholder="Vad du gjorde före mysteriet och vilken färdighet det hjälper, till exempel: Bad hela resan, Genomskåda"></textarea><p class="hint ui">En fördel ger +2 tärningar en gång.</p>`},
+weapons:{title:"Vapen",keys:["weapons"],
+  view:S=>weapTable(S,false)||'<p class="vt none">Inga vapen. Obeväpnad: Kraftprov, skada 1.</p>',
+  edit:S=>`${catBox("w")}<div data-own>${weapTable(S,true)}</div>`,
+  live:(S,el)=>{el.querySelector("[data-own]").innerHTML=weapTable(S,true)}},
+armor:{title:"Rustning",keys:["armor"],
+  view:S=>{const a=S.armorObj();return a?`<table class="tbl"><thead><tr><th>Typ</th><th class="n">Skyddsvärde</th><th class="n">Rörlighet</th></tr></thead><tbody><tr><td><b>${esc(a.n)}</b><small>När du träffas slår du ${a.v} tärningar. Varje sexa tar bort 1 skada.</small></td><td class="n">${a.v}</td><td class="n">${sgn(a.m)}</td></tr></tbody></table>`:'<p class="vt none">Ingen rustning.</p>'},
+  edit:S=>`<div class="chips"><button type="button" class="chip" data-arm="" aria-pressed="${!S.val("armor")}">Ingen</button>${ARMOR.map(a=>`<button type="button" class="chip" data-arm="${esc(a[0])}" aria-pressed="${S.val("armor")==a[0]}">${esc(a[0])}</button>`).join("")}</div><div data-own>${(()=>{const a=S.armorObj();return a?aHTML(a,""):""})()}</div>`,
+  live:(S,el)=>{const a=S.armorObj();el.querySelector("[data-own]").innerHTML=a?aHTML(a,""):"";el.querySelectorAll("[data-arm]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.arm==(S.val("armor")||"")))}},
+notes:textSec("notes","Anteckningar","Ledtrådar, personer, platser"),
+};
+
+/* ---------- the sheet ---------- */
+function Sheet(root,data,save,opts){
+  const S={data:{...DEF,...migrate({...data})},editing:{},snap:{}};
+  const val=k=>S.data[k]??DEF[k];S.val=val;
+  S.armorObj=()=>val("armor")?findCat("a",val("armor")):null;
+  const condCount=a=>((a=="fys"||a=="pre")?["c_utm","c_mor","c_ska"]:["c_arg","c_rad","c_upp"]).filter(k=>val(k)).length;
+  S.dice=(t,k)=>{if(t=="sk"){const s=SK.find(x=>x[0]==k);let n=+val("attr_"+s[2])+ +val("sk_"+k)-condCount(s[2]);if(k=="rorlighet"){const a=S.armorObj();if(a)n+=a.m}return Math.max(0,n)}return Math.max(0,+val("attr_"+k)-condCount(k))};
+  S.notes=k=>{const out=[];
+    val("weapons").forEach(w=>{const sk=w.s?skOf(w.s):[];if(sk.includes(k)&&+w.b)out.push(`<span class="nt wplus">${sgn(+w.b)} med ${esc(w.n)}</span>`)});
+    val("items").forEach(x=>{const c=x.cat?findCat("i",x.cat):null;if(c&&c.sk.includes(k)&&c.b)out.push(`<span class="nt plus">${sgn(c.b)} med ${esc(x.n)}</span>`)});
+    if(k=="rorlighet"){const a=S.armorObj();if(a)out.push(`<span class="nt minus">${sgn(a.m)} rustning</span>`)}
+    const n=condCount(SK.find(s=>s[0]==k)[2]);if(n)out.unshift(`<span class="nt minus">−${n} tillstånd</span>`);
+    return out.join("")};
+  const sec=(k,cls)=>`<section class="sec ${cls||""}" data-sec="${k}" style="--o:${ORDER.indexOf(k)+1}"></section>`;
+  const ORDER=["name","meta","attrs","conds","skills","weapons","armor","fordel","talents","assets","gearp","geart","drive","trauma","secret","rel","memento","insights","notes"];
+  root.innerHTML=`<div class="frame"><div class="mast"><div></div><div class="title"><h1>Nordiska väsen</h1><div>ROLLFORMULÄR</div></div><div class="erfbox"><h2>Erfarenhet</h2><div class="erfc" data-erf></div><div class="hint">Tryck på ringarna. 5 poäng höjer en färdighet ett steg.</div></div></div>
+  <div class="sheetgrid">
+   <div class="col">${["name","meta","drive","trauma","secret","rel","assets","gearp"].map(k=>sec(k)).join("")}</div>
+   <div class="col"><div class="core">${sec("attrs")}${sec("conds")}${sec("skills")}</div>
+    <div class="pair">${sec("talents")}${sec("insights")}</div>
+    <div class="pair">${sec("memento")}${sec("fordel")}</div>
+    <div class="pair">${sec("geart")}<div class="col" style="gap:14px">${sec("weapons")}${sec("armor")}</div></div>
+   </div>
+  </div>
+  <div class="extra" style="margin-top:14px">${sec("notes")}${opts.share?`<section class="sec"><div class="band"><h2>Skicka till spelledaren</h2></div><p class="hint ui">Formuläret sparas bara på den här enheten. Kopiera koden och klistra in den i gruppchatten. Spara koden själv också, så kan du få tillbaka formuläret om du byter telefon.</p><div class="row"><button type="button" class="btn" data-copy>Kopiera kod</button><span class="hint ui" data-copied></span></div><textarea data-code readonly aria-label="Din kod" hidden></textarea><details><summary class="ui" style="min-height:44px;cursor:pointer">Få tillbaka formuläret från en kod</summary><div class="paste"><textarea data-restore aria-label="Klistra in kod"></textarea><button type="button" class="btn" data-dorestore>Återställ</button><span class="hint ui" data-rmsg></span></div></details></section>`:""}</div></div>`;
+  function fill(el){el.querySelectorAll("[data-k]").forEach(i=>{if(i===document.activeElement)return;const v=val(i.dataset.k);if(i.value!==String(v??""))i.value=v??""});el.querySelectorAll("[data-o]").forEach(o=>o.textContent=val(o.dataset.o))}
+  function render(k){
+    const d=SECS[k],el=root.querySelector(`[data-sec="${k}"]`);if(!d||!el)return;
+    const ed=!!S.editing[k];el.classList.toggle("editing",ed);
+    const pen=d.nopen?"":`<div class="pen">${ed?`<button type="button" class="cancel" data-cancel="${k}">Avbryt</button><button type="button" class="save" data-save="${k}">✓ Spara</button>`:`<button type="button" class="pencil" data-edit="${k}" aria-label="Redigera ${d.title}" title="Redigera">✎</button>`}</div>`;
+    el.innerHTML=`<div class="band ${["name","meta","drive","trauma","secret"].includes(k)?"small":""}"><h2>${d.title}</h2>${pen}</div>`+(ed?d.edit(S):d.view(S));
+    if(ed){fill(el);if(d.live)d.live(S,el);el.querySelectorAll("[data-q]").forEach(q=>catResults(el,q.dataset.q,d.kind||"p"))}
+  }
+  function erf(){const n=+val("erf")||0,max=Math.max(15,Math.ceil((n+1)/5)*5);root.querySelector("[data-erf]").innerHTML=Array.from({length:max},(_,i)=>`${i&&i%5==0?'<span class="gap"></span>':""}<button type="button" data-erfi="${i+1}" aria-pressed="${i<n}" aria-label="Erfarenhet ${i+1}"></button>`).join("")}
+  S.renderAll=()=>{Object.keys(SECS).forEach(k=>{if(!S.editing[k])render(k)});erf();if(S.onpaint)S.onpaint()};
+  function refresh(){Object.keys(SECS).forEach(k=>{if(S.editing[k]){const el=root.querySelector(`[data-sec="${k}"]`);fill(el);if(SECS[k].live)SECS[k].live(S,el)}else render(k)});erf();if(S.onpaint)S.onpaint()}
+  function put(k,v){S.data[k]=v;S.data.updated=Date.now();refresh();clearTimeout(S.t);S.t=setTimeout(()=>{if(!save(S.data))setStatus("Kunde inte spara i webbläsaren. Kopiera din kod så att inget går förlorat.")},250)}
+  S.put=put;S.flush=()=>{clearTimeout(S.t);save(S.data)};
+  root.addEventListener("input",e=>{const t=e.target;if(t.dataset.k){S.data[t.dataset.k]=t.value;S.data.updated=Date.now();clearTimeout(S.t);S.t=setTimeout(()=>save(S.data),300)}else if(t.dataset.q){catResults(t.closest("[data-sec]"),t.dataset.q,(SECS[t.closest("[data-sec]").dataset.sec]||{}).kind||"p")}});
+  root.addEventListener("change",e=>{const t=e.target;if(t.dataset.k){put(t.dataset.k,t.value);if(t.dataset.k=="archetype"){const ar=ARCH[t.value];if(ar){const a=+val("assets");if(a<ar[3][0]||a>ar[3][1])put("assets",ar[3][0])}}}});
+  root.addEventListener("click",async e=>{
+    const b=e.target.closest("button");if(!b)return;const secEl=b.closest("[data-sec]"),sk=secEl&&secEl.dataset.sec;
+    if(b.dataset.edit){const k=b.dataset.edit;S.snap[k]=JSON.parse(JSON.stringify(Object.fromEntries(SECS[k].keys.map(x=>[x,val(x)]))));S.editing[k]=true;render(k);const f=root.querySelector(`[data-sec="${k}"] textarea,[data-sec="${k}"] input[type=text],[data-sec="${k}"] select`);if(f&&SECS[k].keys.length==1)f.focus()}
+    else if(b.dataset.save){const k=b.dataset.save;delete S.editing[k];S.flush();setStatus("Sparat");render(k);refresh()}
+    else if(b.dataset.cancel){const k=b.dataset.cancel;Object.assign(S.data,S.snap[k]||{});delete S.editing[k];S.flush();render(k);refresh()}
+    else if(b.dataset.inc){const k=b.dataset.inc;put(k,Math.min(+b.dataset.max,+val(k)+1))}
+    else if(b.dataset.dec){const k=b.dataset.dec;put(k,Math.max(+b.dataset.min,+val(k)-1))}
+    else if(b.dataset.t){put(b.dataset.t,!val(b.dataset.t))}
+    else if(b.dataset.erfi){const i=+b.dataset.erfi;put("erf",(+val("erf")==i)?i-1:i)}
+    else if(b.dataset.tal){const cur=String(val("talents")||"").trim(),t=b.dataset.tal;if(!cur.split("\n").includes(t))put("talents",cur?cur+"\n"+t:t)}
+    else if(b.dataset.arm!==undefined){put("armor",b.dataset.arm)}
+    else if(b.dataset.add){const[type,...rest]=b.dataset.add.split("|"),c=findCat(type,rest.join("|"));if(!c)return;
+      if(type=="w")put("weapons",[...val("weapons"),{n:c.n.replace(" (vapen)",""),d:c.d,r:c.r,b:c.b,s:c.s}]);
+      else put("items",[...val("items"),{n:c.n,cat:c.n,k:b.dataset.kind||"p"}]);
+      b.textContent="Tillagd ✓";setTimeout(()=>{b.textContent="Lägg till"},1200)}
+    else if(b.dataset.addc){const inp=secEl.querySelector("[data-custom]"),n=inp.value.trim();if(n){put("items",[...val("items"),{n,k:b.dataset.addc}]);inp.value=""}}
+    else if(b.dataset.rm){const[k,i]=b.dataset.rm.split(":");const arr=[...val(k)];arr.splice(+i,1);put(k,arr)}
+    else if(b.dataset.copy!==undefined){S.flush();const code=enc(S.data),ta=root.querySelector("[data-code]"),m=root.querySelector("[data-copied]");ta.value=code;ta.hidden=false;
+      try{await navigator.clipboard.writeText(code);m.textContent="Kopierad. Klistra in den i gruppchatten."}catch(err){ta.focus();ta.select();m.textContent="Markera koden nedan och kopiera den."}}
+    else if(b.dataset.dorestore!==undefined){const m=root.querySelector("[data-rmsg]");try{const o=migrate(dec(root.querySelector("[data-restore]").value));Object.keys(S.data).forEach(k=>delete S.data[k]);Object.assign(S.data,DEF,o);S.editing={};save(S.data);S.renderAll();m.textContent="Formuläret är återställt."}catch(err){m.textContent="Koden fungerar inte. Kontrollera att hela koden kom med."}}
+  });
+  S.renderAll();
+  return S;
+}
+
+/* ---------- views ---------- */
+let mineSheet=null,gmSheet=null;
+function showMine(){
+  $("#gm").hidden=true;$("#mine").hidden=false;$("#tabMine").setAttribute("aria-pressed",true);$("#tabAll").setAttribute("aria-pressed",false);
+  if(!mineSheet){let d=LS.get(KEY);if(!d||!d.id)d={id:rid()};mineSheet=Sheet($("#mine"),d,x=>LS.set(KEY,x),{share:true})}
+  setStatus("Sparas automatiskt på den här enheten. Tryck på pennan i en ruta för att ändra den.");
+}
+const rel=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"nyss":m<60?m+" min sedan":m<1440?Math.round(m/60)+" h sedan":Math.round(m/1440)+" d sedan"};
+let gmDocs=LS.get(GMKEY)||{};
+const saveGM=()=>LS.set(GMKEY,gmDocs);
+function drawCards(){
+  const g=$("#gm");if(gmSheet)return;
+  const list=Object.values(gmDocs).map(migrate).sort((a,b)=>String(a.name||"~").localeCompare(String(b.name||"~"),"sv"));
+  g.innerHTML=`<div class="gmhead"><h2>Spelledarvy · ${list.length} ${list.length==1?"rollperson":"rollpersoner"}</h2><p class="hint ui">Allt här sparas bara på din enhet.</p></div>
+  <div class="paste msg"><label for="gmPaste" class="ui">Klistra in koder från spelarna. Du kan klistra in flera på en gång, till exempel hela gruppchatten.</label><textarea id="gmPaste" placeholder="NV1:…"></textarea><div class="row"><button type="button" class="btn" id="gmAdd">Lägg till eller uppdatera</button><span class="hint ui" id="gmMsg"></span></div></div>`+
+  (list.length?`<div class="cards">${list.map(d=>{const id=d.id;const W=d.weapons.map(w=>w.n).join(", ");return `<article class="card">
+  <div><h2>${esc(d.name||"Namnlös")}</h2><div class="who">${esc(d.archetype||"Ingen arketyp")}${d.player?" · "+esc(d.player):""}${d.updated?` · kod från ${rel(d.updated)}`:""}</div></div>
+  <div class="mini">${ATTR.map(([k,l])=>`<div><small>${l}</small><b>${esc(d["attr_"+k]??2)}</b></div>`).join("")}</div>
+  <div class="chips">${[...CF,...CM].map(c=>`<button type="button" class="ring" data-gid="${esc(id)}" data-gc="${c[0]}" aria-pressed="${!!d[c[0]]}"><i></i>${c[1]}${c[1]=="Bruten"?(CF.includes(c)?" (fys)":" (men)"):""}</button>`).join("")}</div>
+  ${W?`<div class="hint">Vapen: ${esc(W)}</div>`:""}
+  ${d.fordel?`<div class="hint">Fördel${d.fordel_used?" (använd)":""}: ${esc(d.fordel)}</div>`:""}
+  ${d.secret?`<div class="hint">Mörk hemlighet: ${esc(d.secret)}</div>`:""}
+  ${d.drive?`<div class="hint">Drivkraft: ${esc(d.drive)}</div>`:""}
+  <div class="row"><button type="button" class="btn2" style="flex:1" data-open="${esc(id)}">Öppna hela formuläret</button><button type="button" class="del" data-del="${esc(id)}">Ta bort</button></div></article>`}).join("")}</div>`
+  :`<div class="msg"><h2>Inga rollpersoner än</h2><p>Be spelarna trycka på "Kopiera kod" längst ner i sitt formulär och skicka koden till dig. Klistra in koderna i rutan ovan.</p></div>`);
+}
+$("#gm").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id=="gmAdd"){const raw=$("#gmPaste").value,codes=raw.match(/NV1:[A-Za-z0-9+/=\s]+/g)||[];let ok=0,bad=0;codes.forEach(c=>{try{const o=migrate(dec(c));gmDocs[o.id]=o;ok++}catch(err){bad++}});saveGM();drawCards();$("#gmMsg").textContent=ok?`${ok} ${ok==1?"rollperson inlagd":"rollpersoner inlagda"}${bad?`, ${bad} koder fungerade inte`:""}.`:"Hittade ingen giltig kod. Kontrollera att hela koden kom med."}
+  else if(b.dataset.gc){const d=gmDocs[b.dataset.gid];if(d){d[b.dataset.gc]=!d[b.dataset.gc];saveGM();b.setAttribute("aria-pressed",!!d[b.dataset.gc])}}
+  else if(b.dataset.del){if(b.dataset.sure){delete gmDocs[b.dataset.del];saveGM();drawCards()}else{b.dataset.sure="1";b.textContent="Säker?"}}
+  else if(b.dataset.open){const id=b.dataset.open,g=$("#gm");g.innerHTML=`<div class="row" style="margin-bottom:10px"><button type="button" class="btn2" data-back>Tillbaka till alla</button><span class="hint ui">Ändringar här sparas bara i din spelledarvy, inte hos spelaren.</span></div><div id="gmS"></div>`;gmSheet=Sheet($("#gmS"),gmDocs[id],x=>{gmDocs[id]={...x};return saveGM()},{share:false});window.scrollTo(0,0)}
+  else if(b.dataset.back!==undefined){if(gmSheet){gmSheet.flush();gmSheet=null}drawCards()}
+});
+function showGM(){
+  $("#mine").hidden=true;$("#gm").hidden=false;$("#tabAll").setAttribute("aria-pressed",true);$("#tabMine").setAttribute("aria-pressed",false);
+  setStatus("Spelledarvy: bara för spelledaren");drawCards();
+}
+$("#tabAll").addEventListener("click",()=>{location.hash="spelledare"});
+$("#tabMine").addEventListener("click",()=>{location.hash=""});
+function route(){location.hash=="#spelledare"?showGM():showMine()}
+window.addEventListener("hashchange",route);
+route();
+
+}
+</script>
+</body>
+</html>
