@@ -175,8 +175,77 @@ textarea{min-height:90px;resize:vertical}
   <div id="gm" hidden></div>
   <div id="mine"></div>
 </main>
+<style>
+.talv{margin-bottom:8px}.talv p{margin:2px 0 0;font-size:16px}
+.talc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;background:#fff}
+.talc.own{border-color:var(--br);background:var(--band2)}
+.talc p{margin:2px 0 0;font-size:15px}
+.step button:disabled,.btn2:disabled{opacity:.35;cursor:not-allowed}
+[data-why]:empty{display:none}
+[data-why]{color:var(--acc)!important;font-weight:600}
+</style>
 <script>
 {
+/* Talanger, kapitel 4 (s. 49–55). Egna sammanfattningar av effekterna. */
+const TAL={
+"Beläst":["Akademiker","Slå Bildning för att bestämma något som är sant om en plats eller ett fenomen, till exempel att orten är känd för något. Spelledaren godkänner. Gäller inte väsen."],
+"Bokslukare":["Akademiker","+2 på Bildning när du letar ledtrådar i böcker eller bibliotek."],
+"Kunskap är betryggande":["Akademiker","Tillstånd ger inga minus när du slår Bildning."],
+"Lojal":["Betjänt","+2 på Skräckslag när du är med en person du har svurit att skydda."],
+"Stenhård":["Betjänt","+2 på Kraftprov när du slåss obeväpnad."],
+"Stryktålig":["Betjänt","En gång per spelkväll: fysiska tillstånd ger inga minus på ett slag."],
+"Automatisk skrift":["Författare","En gång per spelkväll: låt andar skriva genom dig och slå Inspirera för att få ledtrådar, spådomar eller glimtar av fiendens tankar. Misslyckas du kan du ta ett tillstånd, bli besatt eller ändra personlighet en stund."],
+"Journalist":["Författare","Använd Inspirera i stället för Manipulera när du charmar eller lurar någon för att få information."],
+"Ordkonstnär":["Författare","Tillstånd ger inga minus när du slår Inspirera."],
+"Prickskytt":["Jägare","+2 på Skytte i första rundan när du anfaller från ett bakhåll."],
+"Spårhund":["Jägare","+2 på Vaksamhet när du spårar ett byte."],
+"Örtkännare":["Jägare","Du kan använda Läkekonst med örter från naturen, även utan medicin."],
+"Akutmedicin":["Läkare","Mentala tillstånd ger inga minus när du slår Läkekonst."],
+"Fältläkare":["Läkare","+2 på Skräckslag när det som skrämmer dig är döda eller skadade kroppar."],
+"Överläkare":["Läkare","När du vårdar de andra läker de fyra tillstånd i stället för tre, även för extra framgångar."],
+"Gentleman":["Officer","Mentala tillstånd ger inga minus när du slår Manipulera."],
+"Taktiker":["Officer","När du får extra framgångar på Skytte i strid kan du ge en order till en annan rollperson. Gör hon som du säger får hon +2 på nästa slag."],
+"Stridsvana":["Officer","Dra två initiativkort i strid och välj det du vill ha."],
+"Elementärt":["Privatdetektiv","En gång per spelkväll: be spelledaren förklara hur ledtrådarna hänger ihop."],
+"Falköga":["Privatdetektiv","+2 på Vaksamhet när du tolkar en situation du inte själv är med i."],
+"Fokuserad":["Privatdetektiv","Tillstånd ger inga minus när du slår Undersökning."],
+"Biktfader":["Präst","Använd Genomskåda i stället för Manipulera i ett förtroligt samtal på tu man hand."],
+"Syndernas förlåtelse":["Präst","Den som biktar sig hos dig när ni vilar läker tre tillstånd i stället för två."],
+"Välsigna":["Präst","En gång per spelkväll: välsigna en annan rollperson. Hon får +2 på ett valfritt slag. Samma person kan bara välsignas en gång per mysterium."],
+"Berest":["Vagabond","En gång per mysterium: slå Manipulera och hitta på en person på orten som du har träffat förut. Misslyckas du är hon fientlig eller behöver din hjälp."],
+"Luffarknep":["Vagabond","+2 på Lönndom när du gömmer dig eller ett föremål för en välbärgad person."],
+"Misstänksam":["Vagabond","Mentala tillstånd ger inga minus när du slår Vaksamhet."],
+"Illusionism":["Trollkunnig","Använd Lönndom i stället för Manipulera när du påverkar människor med trolleritrick."],
+"Medium":["Trollkunnig","Använd Genomskåda för att hålla seanser, spå framtiden och få kontakt med döda. Misslyckas du får du fel svar, blir anfallen eller tar tillstånd."],
+"Sätta skräck":["Trollkunnig","Lång handling: skräm en människa i din zon med Skräckvärde 1. Fungerar inte på väsen."],
+"Grävare":["Grävling","Du kan gräva dig under staket, genom jord och ner i hålor. +2 på Kraftprov när du gräver."],
+"Spårnos":["Grävling","+2 på Vaksamhet när du vädrar eller följer spår med luktsinnet."],
+"Envis som en grävling":["Grävling","En gång per spelkväll: strunta i ett fysiskt tillstånd resten av scenen."],
+"Dedikerad":["Allmän","En gång per spelkväll: mentala tillstånd ger inga minus på ett slag."],
+"Alltid en flyktväg":["Allmän","Tillstånd ger inga minus när du slår Rörlighet för att fly."],
+"Defensiv":["Allmän","En extra kort handling varje runda, bara för att ducka eller parera."],
+"Bedräglig":["Allmän","+2 på Manipulera när du lurar och bedrar."],
+"Dynamitard":["Allmän","+2 på Skytte när du använder sprängmedel."],
+"Berömd":["Allmän","+2 på Manipulera mot någon som har hört talas om dig."],
+"Empatisk":["Allmän","Tillstånd ger inga minus när du slår Genomskåda."],
+"Boxare":["Allmän","+1 skada när du slåss obeväpnad."],
+"Modig":["Allmän","+1 på alla Skräckslag."],
+"Blixtsnabba reflexer":["Allmän","Det kostar ingen handling att dra ett vapen."],
+"Förmögen":["Allmän","Tillgångar +1. Kan köpas flera gånger."],
+"Bra fotarbete":["Allmän","Det kostar ingen handling att röra dig inom din egen zon i strid."],
+"Helig symbol":["Allmän","Med ett religiöst föremål kan du anfalla väsen i närkamp med Inspirera. Skada 1."],
+"Nio liv":["Allmän","När du slår en kritisk skada väljer du själv vilken tärning som är tiotal och vilken som är ental."],
+"Själasörjare":["Allmän","+2 när du använder Inspirera för att vårda en mental kritisk skada."],
+"Sjätte sinne":["Allmän","Extra framgångar på Undersökning kan visa om ett väsen har varit här, ungefär vilken sort och om trolldom har använts."],
+"Sprinter":["Allmän","+2 på Rörlighet när du springer ifrån eller ifatt någon."],
+"Stridstränad":["Allmän","+2 på Närkamp och Kraftprov när du parerar."],
+"Trygg i grupp":["Allmän","+2 på Skräckslag när du är med minst två andra rollpersoner. I strid måste ni vara i samma zon."],
+"Husdjur":["Allmän","En gång per spelkväll: +1 på ett slag där ditt husdjur tydligt hjälper dig."],
+"Kontakter":["Allmän","En gång per spelkväll: bestäm att du redan känner en person och att ni står på god fot. Spelledaren kan säga nej."],
+"Krigserfarenhet":["Allmän","+2 på Läkekonst när du vårdar en fysisk kritisk skada."],
+"Två vapen":["Allmän","Med två vapen i närkamp kan extra framgångar skada ytterligare en fiende i samma zon."],
+"Ynkrygg":["Allmän","En gång per strid: slå Lönndom för att låta en annan rollperson ta din skada. Misslyckas du tar du 1 extra skada."]};
+const ERFCOST=5,ERFMAX=15;
 const ATTR=[["fys","Fysik","styrka och uthållighet"],["pre","Precision","smidighet och fingerfärdighet"],["log","Logik","intellekt och kunskap"],["emp","Empati","att förstå och påverka andra"]];
 const SK=[["kraftprov","Kraftprov","fys","lyfta, slåss obeväpnad, uthärda"],["narkamp","Närkamp","fys","slåss med vapen på nära håll"],["rorlighet","Rörlighet","fys","springa, klättra, ducka, fly"],["lakekonst","Läkekonst","pre","vårda skadade"],["lonndom","Lönndom","pre","smyga, gömma sig, dyrka lås"],["skytte","Skytte","pre","skjuta och kasta"],["bildning","Bildning","log","kunskap om väsen, historia, språk"],["undersokning","Undersökning","log","leta ledtrådar, undersöka lik"],["vaksamhet","Vaksamhet","log","upptäcka faror, följa spår"],["genomskada","Genomskåda","emp","se om någon ljuger, stå emot trolldom"],["inspirera","Inspirera","emp","peppa, tala till grupper"],["manipulera","Manipulera","emp","övertala, ljuga, hota, muta"]];
 const SKN={KRAFTPROV:"kraftprov",NÄRKAMP:"narkamp",RÖRLIGHET:"rorlighet",LÄKEKONST:"lakekonst",LÖNNDOM:"lonndom",SKYTTE:"skytte",BILDNING:"bildning",UNDERSÖKNING:"undersokning",VAKSAMHET:"vaksamhet",GENOMSKÅDA:"genomskada",INSPIRERA:"inspirera",MANIPULERA:"manipulera"};
@@ -190,7 +259,8 @@ const ARCH={
 "Privatdetektiv":["log","undersokning",["Elementärt","Falköga","Fokuserad"],[2,5]],
 "Präst":["emp","genomskada",["Biktfader","Syndernas förlåtelse","Välsigna"],[4,6]],
 "Vagabond":["fys","manipulera",["Berest","Luffarknep","Misstänksam"],[1,3]],
-"Trollkunnig":["pre","lonndom",["Illusionism","Medium","Sätta skräck"],[1,4]]};
+"Trollkunnig":["pre","lonndom",["Illusionism","Medium","Sätta skräck"],[1,4]],
+"Grävling (egen)":["fys","vaksamhet",["Grävare","Spårnos","Envis som en grävling"],[1,1]]};
 const AGE={ung:["Ung (17–25)",15,10],medel:["Medelålders (26–50)",14,12],gammal:["Gammal (50+)",13,14]};
 const LIV=[null,["Utblottad",-1,0],["Fattig",0,0],["Knapert",0,1],["Stabil ekonomi",1,2],["Borgare",1,3],["Välbeställd",2,5],["Förmögen",3,8],["Stormrik",5,12]];
 const CF=[["c_utm","Utmattad"],["c_mor","Mörbultad"],["c_ska","Skadad"],["c_brf","Bruten"]];
@@ -198,7 +268,7 @@ const CM=[["c_arg","Arg"],["c_rad","Rädd"],["c_upp","Uppgiven"],["c_brm","Brute
 
 /* Bokens tabeller, s. 76–77 */
 const ITEMS=[["Kofot",1,2,"Bryt upp lås med KRAFTPROV"],["Låsdyrkar",1,2,"Dyrka upp lås med LÖNNDOM"],["Teaterkikare",1,1,"Använd VAKSAMHET på avstånd"],["Fältkikare",2,2,"Använd VAKSAMHET på avstånd"],["Jaktfälla",1,1,"Upptäck någon som smyger med VAKSAMHET"],["Jaktutrustning",2,2,"Använd UNDERSÖKNING i vildmark"],["Elddon",1,1,"Använd UNDERSÖKNING på dunkla platser"],["Stormlykta",2,1,"Använd UNDERSÖKNING i mörker och upptäck någon som smyger med VAKSAMHET"],["Kompass",1,2,"Använd för att hitta vägen med BILDNING"],["Förstoringsglas",1,2,"Använd för att hitta ledtrådar vid UNDERSÖKNING"],["Kamera",2,3,"Använd för att lära dig om en plats med BILDNING eller UNDERSÖKNING"],["Skrivdon och papper",1,1,"Använd för att anteckna vid UNDERSÖKNING"],["Räknesticka",1,2,"Använd för att räkna ut saker med BILDNING"],["Enkla bandage",1,1,"Krävs för LÄKEKONST"],["Medicinsk utrustning",2,2,"Krävs för LÄKEKONST"],["Musikinstrument",1,2,"INSPIRERA när du spelar för andra"],["Mästerligt musikinstrument",2,3,"INSPIRERA när du spelar för andra"],["Kokkärl",1,1,"INSPIRERA då du lagar mat"],["Fältkök",2,2,"INSPIRERA då du lagar mat"],["Enklare proviant",1,1,"Klarar sig flera dagar utan slag för KRAFTPROV"],["Näringsrik proviant",1,2,"Klarar sig många dagar utan slag för KRAFTPROV"],["Brännvin",1,1,"INSPIRERA med alkohol"],["Fina viner",1,2,"INSPIRERA och MANIPULERA med alkohol"],["Kemisk utrustning",1,2,"Fastställ dödsorsak med UNDERSÖKNING"],["Portabelt laboratorium",1,3,"Framställ gift med BILDNING"],["Boksamling",1,2,"Använd för att hitta information för BILDNING"],["Gamla skrifter",2,3,"Använd för att hitta information för BILDNING"],["Spåkula",1,3,"Använd GENOMSKÅDA för att söka efter ledtrådar"],["Kartbok",1,2,"Använd för UNDERSÖKNING och BILDNING vid navigation"],["Sliten häst",1,2,"Använd för KRAFTPROV"],["Stark häst",2,3,"Använd i NÄRKAMP och för KRAFTPROV"],["Sällskapshund",1,1,"Använd för NÄRKAMP"],["Vakthund",2,2,"Använd för VAKSAMHET och NÄRKAMP"],["Jakthund",3,3,"Använd för VAKSAMHET, NÄRKAMP och UNDERSÖKNING"],["Smink",1,1,"Krävs i vissa fall för att kunna MANIPULERA"],["Förklädnad",2,2,"Krävs i vissa fall för att kunna MANIPULERA"],["Fin förklädnad",2,3,"Krävs i vissa fall för att kunna MANIPULERA och kan användas för att smyga med MANIPULERA"],["Rep",1,1,"Använd KRAFTPROV för att klättra"],["Repstege",3,2,"Använd KRAFTPROV eller RÖRLIGHET för att klättra"],["Svagt gift (3 doser)",0,1,"Krävs för att förgifta någon (giftstyrka 3)"],["Starkt gift (2 doser)",0,2,"Krävs för att förgifta någon (giftstyrka 6)"],["Extremt starkt gift (1 dos)",0,3,"Krävs för att förgifta någon (giftstyrka 9)"]];
-const WEAP=[["Spark eller slag",1,"0",0,"–","KRAFTPROV"],["Knogjärn",1,"0",2,2,"NÄRKAMP"],["Stol",1,"0",1,1,"NÄRKAMP"],["Slägga",2,"0",-1,2,"NÄRKAMP"],["Stridsgissel",2,"0",2,4,"NÄRKAMP"],["Gevärskolv",1,"0",1,"–","NÄRKAMP"],["Kniv eller dolk",2,"0",0,2,"NÄRKAMP"],["Värja",2,"0",1,3,"NÄRKAMP"],["Svärd eller sabel",2,"0",2,4,"NÄRKAMP"],["Kofot (vapen)",1,"0",2,2,"NÄRKAMP"],["Yxa",2,"0",1,2,"NÄRKAMP"],["Vandringsstav",1,"0",1,1,"NÄRKAMP"],["Hillebard",3,"0",0,4,"NÄRKAMP"],["Bajonett",2,"0",2,3,"NÄRKAMP"],["Piska",1,"0",1,1,"NÄRKAMP"],["Spjut",2,"0–1",1,3,"NÄRKAMP eller SKYTTE"],["Pilbåge",1,"0–2",1,1,"SKYTTE"],["Långbåge",2,"1–3",1,2,"SKYTTE"],["Armborst",2,"0–2",1,3,"SKYTTE"],["Pistol eller revolver",2,"0–1",2,4,"SKYTTE"],["Musköt",2,"1–3",1,3,"SKYTTE"],["Gevär",2,"1–3",2,4,"SKYTTE"],["Kanon",5,"2–5",1,5,"SKYTTE"]];
+const WEAP=[["Spark eller slag",1,"0",0,"–","KRAFTPROV"],["Knogjärn",1,"0",2,2,"NÄRKAMP"],["Stol",1,"0",1,1,"NÄRKAMP"],["Slägga",2,"0",-1,2,"NÄRKAMP"],["Stridsgissel",2,"0",2,4,"NÄRKAMP"],["Gevärskolv",1,"0",1,"–","NÄRKAMP"],["Kniv eller dolk",2,"0",0,2,"NÄRKAMP"],["Värja",2,"0",1,3,"NÄRKAMP"],["Svärd eller sabel",2,"0",2,4,"NÄRKAMP"],["Kofot (vapen)",1,"0",2,2,"NÄRKAMP"],["Yxa",2,"0",1,2,"NÄRKAMP"],["Vandringsstav",1,"0",1,1,"NÄRKAMP"],["Hillebard",3,"0",0,4,"NÄRKAMP"],["Bajonett",2,"0",2,3,"NÄRKAMP"],["Piska",1,"0",1,1,"NÄRKAMP"],["Klor och tänder (grävling)",1,"0",1,"–","NÄRKAMP"],["Spjut",2,"0–1",1,3,"NÄRKAMP eller SKYTTE"],["Pilbåge",1,"0–2",1,1,"SKYTTE"],["Långbåge",2,"1–3",1,2,"SKYTTE"],["Armborst",2,"0–2",1,3,"SKYTTE"],["Pistol eller revolver",2,"0–1",2,4,"SKYTTE"],["Musköt",2,"1–3",1,3,"SKYTTE"],["Gevär",2,"1–3",2,4,"SKYTTE"],["Kanon",5,"2–5",1,5,"SKYTTE"]];
 const ARMOR=[["Lätt rustning",2,-1,2,"t.ex. ett läderharnesk"],["Mellantung rustning",4,-2,3,"t.ex. hjälm och metallskydd"],["Tung rustning",6,-3,4,"t.ex. en gammal riddarrustning"]];
 const skOf=t=>Object.keys(SKN).filter(w=>String(t).includes(w)).map(w=>SKN[w]);
 const CAT=[...WEAP.map(w=>({type:"w",n:w[0],d:w[1],r:w[2],b:w[3],c:w[4],s:w[5],sk:skOf(w[5])})),...ARMOR.map(a=>({type:"a",n:a[0],v:a[1],m:a[2],c:a[3],e:a[4]})),...ITEMS.map(i=>({type:"i",n:i[0],b:i[1],c:i[2],e:i[3],sk:skOf(i[3])}))];
@@ -210,7 +280,7 @@ const wHTML=(x,btns)=>`<div class="it w"><div><span class="kind">Vapen</span><h4
 const aHTML=(x,btns)=>`<div class="it a"><div><span class="kind">Rustning</span><h4>${esc(x.n)}</h4><div class="big">Skydd ${x.v}: slå ${x.v} tärningar när du träffas</div><ul><li>Varje sexa tar bort 1 skada</li><li><b>${sgn(x.m)}</b> tärning${x.m==-1?"":"ar"} på Rörlighet</li></ul>${x.e?`<p>${esc(x.e)}</p>`:""}<div class="cost">Kostnad ${x.c}</div></div>${btns}</div>`;
 const iHTML=(n,c,btns,kind)=>`<div class="it i"><div><span class="kind">${kind||"Utrustning"}</span><h4>${esc(n)}</h4>${c?`<div class="big">${c.b?sgn(c.b)+" tärning"+(c.b==1?"":"ar"):"Ingen bonus"}</div><p>${skPretty(c.e)}</p><div class="cost">Kostnad ${c.c}</div>`:'<p>Egen sak som inte finns i boken</p>'}</div>${btns}</div>`;
 
-const DEF={name:"",player:"",archetype:"",agelevel:"ung",age:"",erf:0,attr_fys:2,attr_pre:2,attr_log:2,attr_emp:2,assets:2,kapital:0,talents:"",insights:"",fordel:"",fordel_used:false,drive:"",trauma:"",secret:"",rel:"",rel1:"",rel2:"",rel3:"",rel4:"",memento:"",gear_p:"",gear_t:"",notes:"",items:[],weapons:[],armor:""};
+const DEF={name:"",player:"",archetype:"",agelevel:"ung",age:"",erf:0,attr_fys:2,attr_pre:2,attr_log:2,attr_emp:2,assets:2,kapital:0,talents:"",insights:"",fordel:"",fordel_used:false,drive:"",trauma:"",secret:"",rel:"",rel1:"",rel2:"",rel3:"",rel4:"",memento:"",tal:[],created:false,gear_p:"",gear_t:"",notes:"",items:[],weapons:[],armor:""};
 SK.forEach(s=>DEF["sk_"+s[0]]=0);[...CF,...CM].forEach(c=>DEF[c[0]]=false);
 
 const $=s=>document.querySelector(s);
@@ -224,6 +294,7 @@ const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 function migrate(d){
   if(!Array.isArray(d.weapons)){d.weapons=[];[1,2,3].forEach(i=>{if(d["w"+i+"n"])d.weapons.push({n:d["w"+i+"n"],d:d["w"+i+"d"],r:d["w"+i+"r"],b:d["w"+i+"b"],s:""})})}
   if(!Array.isArray(d.items))d.items=[];
+  if(!Array.isArray(d.tal)){d.tal=[];const rest=[];String(d.talents||"").split("\n").forEach(l=>{const t=l.trim();if(!t)return;const k=Object.keys(TAL).find(n=>n.toLowerCase()==t.toLowerCase());if(k&&!d.tal.some(x=>x.n==k))d.tal.push({n:k,erf:false});else rest.push(t)});d.talents=rest.join("\n")}
   if(typeof d.armor!=="string")d.armor="";
   if(d.rel&&!d.rel1&&!d.rel2){const L=String(d.rel).split("\n").filter(x=>x.trim());[1,2,3,4].forEach(i=>d["rel"+i]=L[i-1]||"");if(L.length>4)d.rel4=L.slice(3).join(", ");d.rel=""}
   return d;
@@ -234,6 +305,7 @@ function txt(k,l,area,ph){return `<div><label for="f_${k}">${l}</label>${area?`<
 
 
 /* ---------- section helpers ---------- */
+const GRAV=`<div class="pts"><b>Grävling (egen arketyp).</b> En människa som har förbannats till en grävling. Bara den som har Synen hör dig prata.<ul style="margin:4px 0 0;padding-left:18px"><li>Kan inte läsa, skriva, skjuta eller använda saker som kräver händer.</li><li>Manipulera och Inspirera fungerar bara mot folk med Synen.</li><li>Vanligt folk ser ett vilt djur och reagerar därefter.</li><li>Naturligt vapen: klor och tänder, Närkamp, skada 1, bonus +1. Lägg till det under Vapen.</li></ul></div>`;
 const NONE='<p class="vt none">Tryck på pennan för att fylla i</p>';
 const vtext=v=>{v=String(v??"").trim();return v?`<p class="vt">${esc(v)}</p>`:NONE};
 const ownRow=(cells,rm)=>`<tr>${cells}${rm?`<td class="n"><button type="button" class="del" data-rm="${rm}">Ta bort</button></td>`:""}</tr>`;
@@ -261,6 +333,20 @@ function catResults(el,type,kind){
     return iHTML(x.n,x,`<div class="adds"><button type="button" class="btn" data-add="${id}" data-kind="${kind}">Lägg till</button></div>`);
   }).join(""):'<p class="empty">Inget hittades.</p>';
 }
+function talBody(S){
+  const r=rules(S),T=S.val("tal"),ar=r.ar,has=n=>T.some(t=>t.n==n),erf=+S.val("erf");
+  const card=(n,btn)=>`<div class="talc ${has(n)?"own":""}"><div><b>${esc(n)}</b> <span class="hint ui">${esc(TAL[n][0])}</span><p>${esc(TAL[n][1])}</p></div>${btn}</div>`;
+  if(!r.created){
+    if(!ar)return '<p class="hint ui">Välj arketyp först, så visas dina talanger här.</p>';
+    return `<p class="hint ui">När du skapar rollpersonen väljer du <b>en</b> talang från din arketyp.</p>${ar[2].map(n=>card(n,has(n)?`<button type="button" class="btn" data-talpick="${esc(n)}" aria-pressed="true">Vald ✓</button>`:`<button type="button" class="btn2" data-talpick="${esc(n)}">Välj</button>`)).join("")}`;
+  }
+  const own=T.map((t,i)=>card(t.n,t.erf?`<button type="button" class="del" data-talrefund="${i}">Ångra köp (+${ERFCOST} ERF)</button>`:"")).join("");
+  const groups=[[ar?val0(S,"archetype"):"Din arketyp",ar?ar[2]:[]],["Andra arketyper",Object.keys(TAL).filter(n=>TAL[n][0]!="Allmän"&&!(ar&&ar[2].includes(n))&&TAL[n][0]!="Grävling")],["Allmänna talanger",Object.keys(TAL).filter(n=>TAL[n][0]=="Allmän")]];
+  const buy=n=>(has(n)&&n!="Förmögen")?'<span class="hint ui">Har redan</span>':erf<ERFCOST?`<button type="button" class="btn2" disabled>${ERFCOST} ERF</button>`:`<button type="button" class="btn2" data-talbuy="${esc(n)}">Köp för ${ERFCOST} ERF</button>`;
+  return `<div class="lab">Dina talanger</div>${own||'<p class="empty">Inga än.</p>'}<p class="pts">Du har <b>${erf} ERF</b>. En ny talang kostar ${ERFCOST} ERF, och du får välja talanger från vilken arketyp som helst.</p>${groups.map(([h,L])=>L.length?`<details${h.startsWith("Andra")||h.startsWith("Allmänna")?"":" open"}><summary class="lab" style="min-height:44px;cursor:pointer">${esc(h)}</summary>${L.map(n=>card(n,buy(n))).join("")}</details>`:"").join("")}`;
+}
+const val0=(S,k)=>S.val(k);
+function talEdit(S){return `<div data-talbody>${talBody(S)}</div><label><span class="lab">Egna anteckningar om talanger</span><textarea data-k="talents" placeholder="Valfritt"></textarea></label>`}
 function pointsHTML(S){
   const val=S.val,g=AGE[val("agelevel")]||AGE.ung,ar=ARCH[val("archetype")];
   let as=0,ss=0,warn=[];
@@ -270,6 +356,39 @@ function pointsHTML(S){
   const part=(n,m,t)=>`<span class="${n==m?"good":"bad"}">${t}: ${n} av ${m}</span>`;
   return `${ar?"":"Välj arketyp först. "}${part(as,g[1],"Grundegenskaper")} · ${part(ss+ac,g[2],"Färdighetspoäng")}${ac?` (varav ${ac} på Tillgångar)`:""}${warn.length?`<br><span class="bad">${esc(warn.join(", "))}</span>`:""}<br><span class="hint">Gäller när rollpersonen skapas. Senare höjer man med erfarenhet.</span>`;
 }
+function rules(S){
+  const val=S.val,g=AGE[val("agelevel")]||AGE.ung,ar=ARCH[val("archetype")];
+  const as=ATTR.reduce((n,[k])=>n+ +val("attr_"+k),0),ss=SK.reduce((n,[k])=>n+ +val("sk_"+k),0);
+  const amin=ar?ar[3][0]:1,amax=ar?ar[3][1]:8,ac=ar?Math.max(0,+val("assets")-amin):0;
+  return {g,ar,as,ss,ac,sp:ss+ac,amin,amax,created:!!val("created"),acap:k=>ar&&ar[0]==k?5:4,scap:k=>ar&&ar[1]==k?3:2};
+}
+function canStep(S,k,d){
+  const v=+S.val(k),r=rules(S);
+  if(k=="erf")return v+d<0?"Kan inte vara under 0.":v+d>ERFMAX?`Högst ${ERFMAX} erfarenhetspoäng.`:"";
+  if(k=="kapital"){const mx=(LIV[+S.val("assets")]||LIV[2])[2];return v+d<0?"Kan inte vara under 0.":v+d>mx?`Du har bara ${mx} kapital per mysterium.`:""}
+  if(k.startsWith("attr_")){const a=k.slice(5);
+    if(r.created)return "Grundegenskaper kan inte höjas efter skapandet.";
+    if(d<0)return v<=2?"Minst 2 i varje grundegenskap.":"";
+    if(v>=r.acap(a))return r.acap(a)==5?"Högst 5, även för arketypens bästa.":"Högst 4. Bara arketypens bästa grundegenskap får vara 5.";
+    if(r.as>=r.g[1])return `Du har använt alla ${r.g[1]} poäng för grundegenskaper.`;return ""}
+  if(k.startsWith("sk_")){const s=k.slice(3);
+    if(r.created){if(d>0){if(v>=5)return "Högst 5 i en färdighet.";if(+S.val("erf")<ERFCOST)return `Det kostar ${ERFCOST} erfarenhetspoäng att höja en färdighet.`;return ""}
+      return v<=+(S.val("base_sk_"+s)??0)?"Du kan bara sänka det du har höjt med erfarenhet.":""}
+    if(d<0)return v<=0?"Kan inte vara under 0.":"";
+    if(v>=r.scap(s))return r.scap(s)==3?"Högst 3 när rollpersonen skapas.":"Högst 2 när rollpersonen skapas. Bara arketypens bästa färdighet får vara 3.";
+    if(r.sp>=r.g[2])return `Du har använt alla ${r.g[2]} färdighetspoäng.`;return ""}
+  if(k=="assets"){
+    if(r.created)return "Tillgångar höjs med talangen Förmögen efter skapandet.";
+    if(d<0)return v<=r.amin?`Arketypen börjar på ${r.amin}.`:"";
+    if(v>=r.amax)return `Högst ${r.amax} för din arketyp.`;
+    if(r.sp>=r.g[2])return `Du har använt alla ${r.g[2]} färdighetspoäng.`;return ""}
+  return "";
+}
+function lockHTML(S){const r=rules(S);
+  if(r.created)return `<div class="pts"><b>Skapandet är klart.</b> Färdigheter höjs nu med erfarenhet: ${ERFCOST} ERF per steg, högst 5. Du har <b>${esc(S.val("erf"))} ERF</b>. Grundegenskaper ändras inte längre.<div class="row" style="margin-top:6px"><button type="button" class="btn2" data-unlock>Gör om skapandet</button></div></div>`;
+  const done=r.as==r.g[1]&&r.sp==r.g[2];
+  return `<div class="pts" data-pts></div><div class="row"><button type="button" class="${done?"btn":"btn2"}" data-lock>Rollpersonen är klar</button><span class="hint ui">${done?"Alla poäng är utdelade.":"Tryck när du har delat ut alla poäng. Efter det höjer du med erfarenhet."}</span></div>`;
+}
 const textSec=(k,title,ph)=>({title,keys:[k],view:S=>vtext(S.val(k)),edit:S=>`<textarea data-k="${k}" aria-label="${title}" placeholder="${ph||""}"></textarea>`});
 
 const SECS={
@@ -277,7 +396,7 @@ name:{title:"Namn",keys:["name","player"],
   view:S=>`<div class="nm">${esc(S.val("name")||"Namnlös rollperson")}</div>${S.val("player")?`<div class="hint">Spelas av ${esc(S.val("player"))}</div>`:""}`,
   edit:S=>`<label><span class="lab">Rollpersonens namn</span><input type="text" data-k="name"></label><label><span class="lab">Spelarens namn</span><input type="text" data-k="player"></label>`},
 meta:{title:"Ålder och arketyp",keys:["agelevel","age","archetype"],
-  view:S=>{const ar=ARCH[S.val("archetype")];return `<div class="boxes"><div class="fld"><div class="lab">Ålder/åldersnivå</div>${esc((AGE[S.val("agelevel")]||AGE.ung)[0].split(" (")[0])}${S.val("age")?", "+esc(S.val("age"))+" år":""}</div><div class="fld"><div class="lab">Arketyp</div>${esc(S.val("archetype")||"Inte vald")}</div></div>${ar?`<div class="hint ui">Bäst på ${ATTR.find(a=>a[0]==ar[0])[1]} och ${SK.find(s=>s[0]==ar[1])[1]}. Tillgångar ${ar[3][0]}–${ar[3][1]}.</div>`:""}`},
+  view:S=>{const ar=ARCH[S.val("archetype")];return `<div class="boxes"><div class="fld"><div class="lab">Ålder/åldersnivå</div>${esc((AGE[S.val("agelevel")]||AGE.ung)[0].split(" (")[0])}${S.val("age")?", "+esc(S.val("age"))+" år":""}</div><div class="fld"><div class="lab">Arketyp</div>${esc(S.val("archetype")||"Inte vald")}</div></div>${ar?`<div class="hint ui">Bäst på ${ATTR.find(a=>a[0]==ar[0])[1]} och ${SK.find(s=>s[0]==ar[1])[1]}. Tillgångar ${ar[3][0]}–${ar[3][1]}.</div>`:""}${S.val("archetype")=="Grävling (egen)"?GRAV:""}`},
   edit:S=>`<label><span class="lab">Arketyp</span><select data-k="archetype"><option value="">Välj arketyp</option>${Object.keys(ARCH).map(a=>`<option>${a}</option>`).join("")}</select></label><label><span class="lab">Åldersnivå</span><select data-k="agelevel">${Object.entries(AGE).map(([k,v])=>`<option value="${k}">${v[0]}: ${v[1]} + ${v[2]} poäng</option>`).join("")}</select></label><label><span class="lab">Ålder i år</span><input type="text" data-k="age" inputmode="numeric"></label><p class="hint ui">Arketypen bestämmer vilken grundegenskap som får vara 5 och vilken färdighet som får vara 3. Två spelare kan inte ha samma arketyp.</p>`},
 drive:textSec("drive","Drivkraft","Varför riskerar du livet för att jaga väsen?"),
 trauma:textSec("trauma","Trauma","Vad hände som gav dig Synen?"),
@@ -287,8 +406,8 @@ rel:{title:"Relationer",keys:["rel1","rel2","rel3","rel4"],
   edit:S=>[1,2,3,4].map(i=>`<label><span class="lab">RP ${i}</span><input type="text" data-k="rel${i}" placeholder="${i==1?"Till exempel: Astrid – hemligt förälskad i dig":""}"></label>`).join("")},
 assets:{title:"Tillgångar",keys:["assets","kapital"],
   view:S=>{const a=+S.val("assets"),L=LIV[a]||LIV[2];return `<table class="tbl"><thead><tr><th class="n">Värde</th><th>Levnadsstandard</th><th class="n">Bonus</th><th class="n">Kapital</th></tr></thead><tbody><tr><td class="n"><b>${a}</b></td><td>${esc(L[0])}</td><td class="n">${sgn(L[1])}</td><td class="n"><b>${esc(S.val("kapital"))}</b> av ${L[2]}</td></tr></tbody></table><p class="hint ui">Bonus är extra tärningar när du köper något. Kapital är säkra framgångar du kan betala med under ett mysterium.</p>`},
-  edit:S=>{const ar=ARCH[S.val("archetype")];return `<div class="er"><span>Tillgångar</span>${stepper("assets",1,8,"tillgångar")}</div><p class="hint ui">${ar?`Som ${esc(S.val("archetype"))} börjar du på ${ar[3][0]} och kan gå upp till ${ar[3][1]}. Varje steg uppåt kostar en färdighetspoäng.`:"Välj arketyp för att se vilka värden du kan ha."}</p><div class="er"><span>Kapital kvar</span>${stepper("kapital",0,12,"kapital")}</div><p class="pts" data-pts></p>`},
-  live:(S,el)=>{const p=el.querySelector("[data-pts]");if(p)p.innerHTML=pointsHTML(S)}},
+  edit:S=>{const ar=ARCH[S.val("archetype")];return `<div class="er"><span>Tillgångar</span>${stepper("assets",1,8,"tillgångar")}</div><p class="hint ui">${ar?`Som ${esc(S.val("archetype"))} börjar du på ${ar[3][0]} och kan gå upp till ${ar[3][1]}. Varje steg uppåt kostar en färdighetspoäng.`:"Välj arketyp för att se vilka värden du kan ha."}</p><div class="er"><span>Kapital kvar</span>${stepper("kapital",0,12,"kapital")}</div><p class="hint ui" data-why></p><p class="pts" data-pts></p>`},
+  live:(S,el)=>{const lb=el.querySelector("[data-lockbox]");if(lb)lb.innerHTML=lockHTML(S);const p=el.querySelector("[data-pts]");if(p)p.innerHTML=pointsHTML(S)}},
 gearp:{title:"Personlig utrustning",keys:["items","gear_p"],
   view:S=>itemsTable(S,"p",false)+(String(S.val("gear_p")||"").trim()?`<div class="lab">Övrigt</div>${vtext(S.val("gear_p"))}`:"")||NONE,
   edit:S=>`<p class="hint ui">Saker du behåller mellan mysterier, till exempel arketypens startutrustning.</p>${catBox("i")}<div data-own>${itemsTable(S,"p",true)}</div><div class="row"><input type="text" data-custom placeholder="Egen sak, till exempel ett testamente" aria-label="Egen sak" style="flex:1 1 180px"><button type="button" class="btn2" data-addc="p">Lägg till egen</button></div><label><span class="lab">Övrigt</span><textarea data-k="gear_p"></textarea></label>`,
@@ -299,17 +418,17 @@ geart:{title:"Tillfällig utrustning",keys:["items"],
   live:(S,el)=>{el.querySelector("[data-own]").innerHTML=itemsTable(S,"t",true)},kind:"t"},
 attrs:{title:"Grundegenskaper",keys:["attr_fys","attr_pre","attr_log","attr_emp"],
   view:S=>{const ar=ARCH[S.val("archetype")];return `<div class="attrs">${ATTR.map(([k,l])=>`<div class="av ${ar&&ar[0]==k?"best":""}"><span>${l}${ar&&ar[0]==k?'<i class="besttag">bästa</i>':""}</span><div class="vbox">${esc(S.val("attr_"+k))}</div></div>`).join("")}</div>`},
-  edit:S=>{const ar=ARCH[S.val("archetype")];return `<p class="pts" data-pts></p><div class="erow">${ATTR.map(([k,l,d])=>`<div class="er"><span>${l}${ar&&ar[0]==k?'<i class="besttag">bästa</i>':""}<br><small class="hint ui">${d}</small></span>${stepper("attr_"+k,1,6,l)}</div>`).join("")}</div><p class="hint ui">Varje grundegenskap har minst 2 och högst 4. Arketypens bästa får vara 5.</p>`},
-  live:(S,el)=>{el.querySelector("[data-pts]").innerHTML=pointsHTML(S)}},
+  edit:S=>{const ar=ARCH[S.val("archetype")];return `<div data-lockbox>${lockHTML(S)}</div><p class="hint ui" data-why></p><div class="erow">${ATTR.map(([k,l,d])=>`<div class="er"><span>${l}${ar&&ar[0]==k?'<i class="besttag">bästa</i>':""}<br><small class="hint ui">${d}</small></span>${stepper("attr_"+k,1,6,l)}</div>`).join("")}</div><p class="hint ui">Varje grundegenskap har minst 2 och högst 4. Arketypens bästa får vara 5.</p>`},
+  live:(S,el)=>{const lb=el.querySelector("[data-lockbox]");if(lb)lb.innerHTML=lockHTML(S);const p=el.querySelector("[data-pts]");if(p)p.innerHTML=pointsHTML(S)}},
 conds:{title:"Tillstånd",keys:[],nopen:true,
   view:S=>`<div class="conds2"><div><div class="lab">Fysiska tillstånd</div><div class="chips" style="gap:0 4px">${CF.map(c=>`<button type="button" class="ring" data-t="${c[0]}" aria-pressed="${!!S.val(c[0])}"><i></i>${c[1]}</button>`).join("")}</div></div><div><div class="lab">Mentala tillstånd</div><div class="chips" style="gap:0 4px">${CM.map(c=>`<button type="button" class="ring" data-t="${c[0]}" aria-pressed="${!!S.val(c[0])}"><i></i>${c[1]}</button>`).join("")}</div></div></div><p class="fear">Tryck på en ring för att kryssa. Varje tillstånd ger en tärning mindre på slag av samma sort. Skräckslag: Logik <b>${S.dice("attr","log")}</b> eller Empati <b>${S.dice("attr","emp")}</b> tärningar, plus 1 per vän i scenen (högst 3).</p>`},
-skills:{title:"Färdigheter",keys:SK.map(s=>"sk_"+s[0]),
+skills:{title:"Färdigheter",keys:[...SK.map(s=>"sk_"+s[0]),"erf"],
   view:S=>{const ar=ARCH[S.val("archetype")];return `<div class="dicekey">Rutan visar färdighetens värde. <span class="dn"><b>5</b><small>T6</small></span> är hur många tärningar du slår, med tillstånd och rustning avdragna.</div><div class="skills">${ATTR.map(([a,al])=>`<div class="sgrp"><h3>${al} ${esc(S.val("attr_"+a))}</h3>${SK.filter(s=>s[2]==a).map(([k,l])=>{const n=S.dice("sk",k),nt=S.notes(k);return `<div class="srow ${ar&&ar[1]==k?"best":""}"><span>${l}${ar&&ar[1]==k?'<i class="besttag">bästa</i>':""}</span><div class="vbox">${esc(S.val("sk_"+k))}</div><span class="dn ${n?"":"zero"}"><b>${n}</b><small>T6</small></span><div class="snote">${nt}</div></div>`}).join("")}</div>`).join("")}</div>`},
-  edit:S=>{const ar=ARCH[S.val("archetype")];return `<p class="pts" data-pts></p><div class="erow">${SK.map(([k,l,a,d])=>`<div class="er"><span>${l}${ar&&ar[1]==k?'<i class="besttag">bästa</i>':""}<br><small class="hint ui">${d}</small></span>${stepper("sk_"+k,0,5,l)}</div>`).join("")}</div><p class="hint ui">Alla färdigheter börjar på 0. Högst 2 när rollpersonen skapas, arketypens bästa får vara 3.</p>`},
-  live:(S,el)=>{el.querySelector("[data-pts]").innerHTML=pointsHTML(S)}},
-talents:{title:"Talanger",keys:["talents"],
-  view:S=>vtext(S.val("talents")),
-  edit:S=>{const ar=ARCH[S.val("archetype")];return `${ar?`<div class="lab">Välj en från din arketyp</div><div class="chips">${ar[2].map(t=>`<button type="button" class="chip" data-tal="${esc(t)}">${esc(t)}</button>`).join("")}</div><p class="hint ui">Beskrivningarna finns i bokens kapitel 4.</p>`:'<p class="hint ui">Välj arketyp först, så visas dina talanger här.</p>'}<textarea data-k="talents" aria-label="Talanger"></textarea>`}},
+  edit:S=>{const ar=ARCH[S.val("archetype")];return `<div data-lockbox>${lockHTML(S)}</div><p class="hint ui" data-why></p><div class="erow">${SK.map(([k,l,a,d])=>`<div class="er"><span>${l}${ar&&ar[1]==k?'<i class="besttag">bästa</i>':""}<br><small class="hint ui">${d}</small></span>${stepper("sk_"+k,0,5,l)}</div>`).join("")}</div><p class="hint ui">Alla färdigheter börjar på 0. Högst 2 när rollpersonen skapas, arketypens bästa får vara 3.</p>`},
+  live:(S,el)=>{const lb=el.querySelector("[data-lockbox]");if(lb)lb.innerHTML=lockHTML(S);const p=el.querySelector("[data-pts]");if(p)p.innerHTML=pointsHTML(S)}},
+talents:{title:"Talanger",keys:["tal","talents","erf","assets"],
+  view:S=>{const T=S.val("tal");return (T.length?T.map(t=>`<div class="talv"><b>${esc(t.n)}</b>${t.erf?' <span class="hint ui">(köpt för ERF)</span>':""}<p>${esc((TAL[t.n]||["",""])[1])}</p></div>`).join(""):"")+(String(S.val("talents")||"").trim()?vtext(S.val("talents")):"")||NONE},
+  edit:S=>talEdit(S),live:(S,el)=>{el.querySelector("[data-talbody]").innerHTML=talBody(S)}},
 insights:textSec("insights","Insikter och defekter","Får du senare under kampanjen"),
 memento:{title:"Minnesföremål",keys:["memento"],view:S=>vtext(S.val("memento"))+'<p class="hint ui">Läker två tillstånd en gång per spelkväll när du vilar.</p>',edit:S=>`<textarea data-k="memento" aria-label="Minnesföremål" placeholder="Något som betyder mycket för din rollperson"></textarea>`},
 fordel:{title:"Fördelar",keys:["fordel"],
@@ -341,7 +460,7 @@ function Sheet(root,data,save,opts){
     return out.join("")};
   const sec=(k,cls)=>`<section class="sec ${cls||""}" data-sec="${k}" style="--o:${ORDER.indexOf(k)+1}"></section>`;
   const ORDER=["name","meta","attrs","conds","skills","weapons","armor","fordel","talents","assets","gearp","geart","drive","trauma","secret","rel","memento","insights","notes"];
-  root.innerHTML=`<div class="frame"><div class="mast"><div></div><div class="title"><h1>Nordiska väsen</h1><div>ROLLFORMULÄR</div></div><div class="erfbox"><h2>Erfarenhet</h2><div class="erfc" data-erf></div><div class="hint">Tryck på ringarna. 5 poäng höjer en färdighet ett steg.</div></div></div>
+  root.innerHTML=`<div class="frame"><div class="mast"><div></div><div class="title"><h1>Nordiska väsen</h1><div>ROLLFORMULÄR</div></div><div class="erfbox"><h2>Erfarenhet</h2><div class="erfc" data-erf></div><div class="hint">Tryck på ringarna när du får ERF. 5 ERF köper ett steg i en färdighet eller en ny talang.</div></div></div>
   <div class="sheetgrid">
    <div class="col">${["name","meta","drive","trauma","secret","rel","assets","gearp"].map(k=>sec(k)).join("")}</div>
    <div class="col"><div class="core">${sec("attrs")}${sec("conds")}${sec("skills")}</div>
@@ -351,7 +470,8 @@ function Sheet(root,data,save,opts){
    </div>
   </div>
   <div class="extra" style="margin-top:14px">${sec("notes")}${opts.share?`<section class="sec"><div class="band"><h2>Skicka till spelledaren</h2></div><p class="hint ui">Formuläret sparas bara på den här enheten. Kopiera koden och klistra in den i gruppchatten. Spara koden själv också, så kan du få tillbaka formuläret om du byter telefon.</p><div class="row"><button type="button" class="btn" data-copy>Kopiera kod</button><span class="hint ui" data-copied></span></div><textarea data-code readonly aria-label="Din kod" hidden></textarea><details><summary class="ui" style="min-height:44px;cursor:pointer">Få tillbaka formuläret från en kod</summary><div class="paste"><textarea data-restore aria-label="Klistra in kod"></textarea><button type="button" class="btn" data-dorestore>Återställ</button><span class="hint ui" data-rmsg></span></div></details></section>`:""}</div></div>`;
-  function fill(el){el.querySelectorAll("[data-k]").forEach(i=>{if(i===document.activeElement)return;const v=val(i.dataset.k);if(i.value!==String(v??""))i.value=v??""});el.querySelectorAll("[data-o]").forEach(o=>o.textContent=val(o.dataset.o))}
+  function fill(el){el.querySelectorAll("[data-k]").forEach(i=>{if(i===document.activeElement)return;const v=val(i.dataset.k);if(i.value!==String(v??""))i.value=v??""});el.querySelectorAll("[data-o]").forEach(o=>o.textContent=val(o.dataset.o));
+    el.querySelectorAll("[data-inc]").forEach(b=>{const w=canStep(S,b.dataset.inc,1);b.disabled=!!w;b.title=w});el.querySelectorAll("[data-dec]").forEach(b=>{const w=canStep(S,b.dataset.dec,-1);b.disabled=!!w;b.title=w})}
   function render(k){
     const d=SECS[k],el=root.querySelector(`[data-sec="${k}"]`);if(!d||!el)return;
     const ed=!!S.editing[k];el.classList.toggle("editing",ed);
@@ -359,22 +479,31 @@ function Sheet(root,data,save,opts){
     el.innerHTML=`<div class="band ${["name","meta","drive","trauma","secret"].includes(k)?"small":""}"><h2>${d.title}</h2>${pen}</div>`+(ed?d.edit(S):d.view(S));
     if(ed){fill(el);if(d.live)d.live(S,el);el.querySelectorAll("[data-q]").forEach(q=>catResults(el,q.dataset.q,d.kind||"p"))}
   }
-  function erf(){const n=+val("erf")||0,max=Math.max(15,Math.ceil((n+1)/5)*5);root.querySelector("[data-erf]").innerHTML=Array.from({length:max},(_,i)=>`${i&&i%5==0?'<span class="gap"></span>':""}<button type="button" data-erfi="${i+1}" aria-pressed="${i<n}" aria-label="Erfarenhet ${i+1}"></button>`).join("")}
+  function erf(){const n=Math.min(ERFMAX,+val("erf")||0),max=ERFMAX;root.querySelector("[data-erf]").innerHTML=Array.from({length:max},(_,i)=>`${i&&i%5==0?'<span class="gap"></span>':""}<button type="button" data-erfi="${i+1}" aria-pressed="${i<n}" aria-label="Erfarenhet ${i+1}"></button>`).join("")}
   S.renderAll=()=>{Object.keys(SECS).forEach(k=>{if(!S.editing[k])render(k)});erf();if(S.onpaint)S.onpaint()};
   function refresh(){Object.keys(SECS).forEach(k=>{if(S.editing[k]){const el=root.querySelector(`[data-sec="${k}"]`);fill(el);if(SECS[k].live)SECS[k].live(S,el)}else render(k)});erf();if(S.onpaint)S.onpaint()}
   function put(k,v){S.data[k]=v;S.data.updated=Date.now();refresh();clearTimeout(S.t);S.t=setTimeout(()=>{if(!save(S.data))setStatus("Kunde inte spara i webbläsaren. Kopiera din kod så att inget går förlorat.")},250)}
   S.put=put;S.flush=()=>{clearTimeout(S.t);save(S.data)};
   root.addEventListener("input",e=>{const t=e.target;if(t.dataset.k){S.data[t.dataset.k]=t.value;S.data.updated=Date.now();clearTimeout(S.t);S.t=setTimeout(()=>save(S.data),300)}else if(t.dataset.q){catResults(t.closest("[data-sec]"),t.dataset.q,(SECS[t.closest("[data-sec]").dataset.sec]||{}).kind||"p")}});
-  root.addEventListener("change",e=>{const t=e.target;if(t.dataset.k){put(t.dataset.k,t.value);if(t.dataset.k=="archetype"){const ar=ARCH[t.value];if(ar){const a=+val("assets");if(a<ar[3][0]||a>ar[3][1])put("assets",ar[3][0])}}}});
+  root.addEventListener("change",e=>{const t=e.target;if(t.dataset.k){put(t.dataset.k,t.value);if((t.dataset.k=="archetype"||t.dataset.k=="agelevel")&&!val("created")){const ar=ARCH[val("archetype")];
+      ATTR.forEach(([k])=>{const c=ar&&ar[0]==k?5:4;if(+val("attr_"+k)>c)S.data["attr_"+k]=c});SK.forEach(([k])=>{const c=ar&&ar[1]==k?3:2;if(+val("sk_"+k)>c)S.data["sk_"+k]=c});
+      if(ar){const a=+val("assets");if(a<ar[3][0]||a>ar[3][1])S.data.assets=ar[3][0]}
+      if(val("tal").some(x=>!x.erf&&!(ar&&ar[2].includes(x.n))))S.data.tal=val("tal").filter(x=>x.erf||(ar&&ar[2].includes(x.n)));put("archetype",val("archetype"))}}});
   root.addEventListener("click",async e=>{
     const b=e.target.closest("button");if(!b)return;const secEl=b.closest("[data-sec]"),sk=secEl&&secEl.dataset.sec;
     if(b.dataset.edit){const k=b.dataset.edit;S.snap[k]=JSON.parse(JSON.stringify(Object.fromEntries(SECS[k].keys.map(x=>[x,val(x)]))));S.editing[k]=true;render(k);const f=root.querySelector(`[data-sec="${k}"] textarea,[data-sec="${k}"] input[type=text],[data-sec="${k}"] select`);if(f&&SECS[k].keys.length==1)f.focus()}
     else if(b.dataset.save){const k=b.dataset.save;delete S.editing[k];S.flush();setStatus("Sparat");render(k);refresh()}
     else if(b.dataset.cancel){const k=b.dataset.cancel;Object.assign(S.data,S.snap[k]||{});delete S.editing[k];S.flush();render(k);refresh()}
-    else if(b.dataset.inc){const k=b.dataset.inc;put(k,Math.min(+b.dataset.max,+val(k)+1))}
-    else if(b.dataset.dec){const k=b.dataset.dec;put(k,Math.max(+b.dataset.min,+val(k)-1))}
+    else if(b.dataset.inc||b.dataset.dec){const k=b.dataset.inc||b.dataset.dec,d=b.dataset.inc?1:-1,w=canStep(S,k,d),why=secEl&&secEl.querySelector("[data-why]");if(why)why.textContent=w;if(w)return;
+      if(k.startsWith("sk_")&&val("created")){S.data.erf=+val("erf")-d*ERFCOST}
+      put(k,+val(k)+d)}
+    else if(b.dataset.lock!==undefined){SK.forEach(([k])=>S.data["base_sk_"+k]=+val("sk_"+k));put("created",true);Object.keys(S.editing).forEach(render)}
+    else if(b.dataset.unlock!==undefined){put("created",false);Object.keys(S.editing).forEach(render)}
+    else if(b.dataset.talpick){const n=b.dataset.talpick;put("tal",val("tal").some(t=>t.n==n)?[]:[{n,erf:false}])}
+    else if(b.dataset.talbuy){const n=b.dataset.talbuy;if(+val("erf")<ERFCOST)return;S.data.erf=+val("erf")-ERFCOST;if(n=="Förmögen")S.data.assets=Math.min(8,+val("assets")+1);put("tal",[...val("tal"),{n,erf:true}])}
+    else if(b.dataset.talrefund){const i=+b.dataset.talrefund,T=[...val("tal")],t=T[i];if(!t)return;T.splice(i,1);S.data.erf=Math.min(ERFMAX,+val("erf")+ERFCOST);if(t.n=="Förmögen")S.data.assets=Math.max(1,+val("assets")-1);put("tal",T)}
     else if(b.dataset.t){put(b.dataset.t,!val(b.dataset.t))}
-    else if(b.dataset.erfi){const i=+b.dataset.erfi;put("erf",(+val("erf")==i)?i-1:i)}
+    else if(b.dataset.erfi){const i=Math.min(ERFMAX,+b.dataset.erfi);put("erf",(+val("erf")==i)?i-1:i)}
     else if(b.dataset.tal){const cur=String(val("talents")||"").trim(),t=b.dataset.tal;if(!cur.split("\n").includes(t))put("talents",cur?cur+"\n"+t:t)}
     else if(b.dataset.arm!==undefined){put("armor",b.dataset.arm)}
     else if(b.dataset.add){const[type,...rest]=b.dataset.add.split("|"),c=findCat(type,rest.join("|"));if(!c)return;
