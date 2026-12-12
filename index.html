@@ -596,11 +596,28 @@ function showMine(){
 const rel=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"nyss":m<60?m+" min sedan":m<1440?Math.round(m/60)+" h sedan":Math.round(m/1440)+" d sedan"};
 let gmDocs=LS.get(GMKEY)||{};
 const saveGM=()=>LS.set(GMKEY,gmDocs);
+function exportText(L){const t=x=>String(x??"").trim(),out=[];
+  for(const d of L){const r=[];const ln=(k,v)=>{v=t(v);if(v)r.push(k+": "+v)};
+    r.push("=== "+(t(d.name)||"Namnlös")+" ===");ln("Spelare",d.player);ln("Arketyp",d.archetype);ln("Ålder",(AGE[d.agelevel]||[""])[0]+(t(d.age)?" ("+t(d.age)+" år)":""));
+    ln("Drivkraft",d.drive);ln("Trauma",d.trauma);ln("Mörk hemlighet",d.secret);[1,2,3,4].forEach(i=>ln("Relation "+i,d["rel"+i]));
+    r.push("Grundegenskaper: "+ATTR.map(([k,l])=>l+" "+(d["attr_"+k]??2)).join(", "));
+    r.push("Färdigheter: "+SK.map(s=>s[1]+" "+(+d["sk_"+s[0]]||0)).join(", "));
+    r.push("Tillgångar: "+(d.assets??2)+(+d.kapital?", kapital "+d.kapital:""));
+    ln("Talanger",(d.tal||[]).map(x=>x.n+(x.erf?" (köpt med ERF)":"")).join(", ")+(t(d.talents)?"; "+t(d.talents):""));
+    ln("Personlig utrustning",(d.items||[]).filter(i=>(i.k||"p")=="p").map(i=>i.n).join(", "));
+    ln("Tillfällig utrustning",(d.items||[]).filter(i=>i.k=="t").map(i=>i.n).join(", "));
+    ln("Vapen",(d.weapons||[]).map(w=>w.n).join(", "));ln("Rustning",typeof d.armor=="string"?d.armor:"");
+    ln("Minnesföremål",d.memento);ln("Fördel",t(d.fordel)+(d.fordel_used?" (använd)":""));ln("Insikter och defekter",d.insights);
+    ln("Tillstånd",[...CF.map(c=>[c,"fys"]),...CM.map(c=>[c,"men"])].filter(([c])=>d[c[0]]).map(([c,k])=>c[1]+(c[1]=="Bruten"?" ("+k+")":"")).join(", "));
+    ln("Erfarenhetspoäng",+d.erf?d.erf:"");ln("Klar med skapandet",d.created?"ja":"nej");ln("Anteckningar",d.notes);
+    out.push(r.join("\n"))}
+  return out.join("\n\n")}
 function drawCards(){
   const g=$("#gm");if(gmSheet)return;
   const list=Object.values(gmDocs).map(migrate).sort((a,b)=>String(a.name||"~").localeCompare(String(b.name||"~"),"sv"));
   g.innerHTML=`<div class="gmhead"><h2>Spelledarvy · ${list.length} ${list.length==1?"rollperson":"rollpersoner"}</h2><p class="hint ui">Allt här sparas bara på din enhet.</p></div>
   <div class="msg" style="margin-bottom:12px;display:grid;gap:8px"><button type="button" class="btn" id="gmScan" style="min-height:52px;font-size:17px">Skanna en spelares QR-kod</button><span class="hint ui">Spelaren trycker på Visa QR-kod för spelledaren längst ner i sitt formulär. Du kan skanna flera i rad.</span></div>
+  ${list.length?`<div class="msg" style="margin-bottom:16px;display:grid;gap:8px"><button type="button" class="btn2" id="gmExport" style="min-height:48px">Exportera alla rollpersoner som text</button><span class="hint ui" id="gmExMsg">Läsbar text med allt på varje rollperson. Kopieras och laddas ner som fil.</span><textarea id="gmExBox" hidden readonly style="min-height:160px"></textarea></div>`:""}
 `+
   (list.length?`<div class="cards">${list.map(d=>{const id=d.id;const W=d.weapons.map(w=>w.n).join(", ");return `<article class="card">
   <div><h2>${esc(d.name||"Namnlös")}</h2><div class="who">${esc(d.archetype||"Ingen arketyp")}${d.player?" · "+esc(d.player):""}${d.updated?` · kod från ${rel(d.updated)}`:""}</div></div>
@@ -616,6 +633,9 @@ function drawCards(){
 $("#gm").addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id=="gmScan")startScan();
+  else if(b.id=="gmExport"){(async()=>{const L=Object.values(gmDocs).map(migrate).sort((x,y)=>String(x.name||"~").localeCompare(String(y.name||"~"),"sv"));const txt=exportText(L),ta=$("#gmExBox"),m=$("#gmExMsg");ta.value=txt;ta.hidden=false;
+    try{const u=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"})),l=document.createElement("a");l.href=u;l.download="Nordiska vasen rollpersoner.txt";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(err){}
+    try{await navigator.clipboard.writeText(txt);m.textContent=`${L.length} rollpersoner kopierade och nedladdade.`}catch(err){ta.focus();ta.select();m.textContent="Filen laddades ner. Du kan också markera texten nedan och kopiera den."}})()}
   else if(b.dataset.gqr){const d=gmDocs[b.dataset.gqr];if(d)(async()=>showQR(await encQR(d),d.name,"Låt spelaren trycka på Ta emot från spelledaren och skanna koden. Bara rätt spelare kan ta emot den."))()}
   else if(b.dataset.gc){const d=gmDocs[b.dataset.gid];if(d){d[b.dataset.gc]=!d[b.dataset.gc];saveGM();b.setAttribute("aria-pressed",!!d[b.dataset.gc])}}
   else if(b.dataset.del){if(b.dataset.sure){delete gmDocs[b.dataset.del];saveGM();drawCards()}else{b.dataset.sure="1";b.textContent="Säker?"}}
